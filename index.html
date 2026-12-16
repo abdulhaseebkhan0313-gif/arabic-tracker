@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أهم الحوارات والعبارات في اللغة العربية — عربی دہرائی ٹریکر</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Crisp Vocalized Arabic (Amiri & Scheherazade New) & Nastaliq Urdu -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@500;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Scheherazade+New:wght@500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --arabic-scale: 1.7rem;
+      --urdu-scale: 1.15rem;
+    }
+
+    body {
+      font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, sans-serif;
+      background-color: #fbfaf6;
+      color: #0f172a;
+      line-height: 2.1;
+    }
+
+    .arabic-text {
+      font-family: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+      font-size: var(--arabic-scale);
+      line-height: 2.15;
+      letter-spacing: 0;
+    }
+
+    .urdu-text {
+      font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, sans-serif;
+      font-size: var(--urdu-scale);
+      line-height: 2.25;
+    }
+
+    .chapter-badge {
+      font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+    }
+
+    /* Blur mode for self-testing with individual card reveal */
+    .text-blurred {
+      filter: blur(8px);
+      user-select: none;
+      opacity: 0.35;
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+    .revealed-temporarily .text-blurred {
+      filter: blur(0);
+      opacity: 1;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#fbfaf6] text-slate-900">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-[#064e3b] text-white shadow-md border-b border-emerald-800">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3">
+      <!-- Top Row: Title, Connection Status & Quick Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="space-y-0.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-xl font-bold text-amber-300 leading-relaxed chapter-badge">
+              أَهُمُّ الْحِوَارَاتِ وَالْعِبَارَاتِ فِي اللُّغَةِ الْعَرَبِيَّةِ
+            </h1>
+            <!-- Live Firebase Sync Status Badge -->
+            <span
+              id="syncStatusBadge"
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-950/90 text-amber-200 border border-emerald-700"
+            >
+              <span id="syncStatusDot">🟡</span>
+              <span id="syncStatusText">جڑ رہا ہے...</span>
+            </span>
+          </div>
+          <p class="text-xs text-emerald-100/90">
+            مشترکہ عربی دہرائی ٹریکر 
+          </p>
+        </div>
+
+        <!-- Top Controls: Font Adjuster & Manage/Backup Modal Trigger -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center bg-emerald-900/80 border border-emerald-700 rounded-xl overflow-hidden">
+            <button
+              type="button"
+              onclick="adjustFontSize(-1)"
+              class="px-2.5 py-1.5 text-xs font-sans font-bold hover:bg-emerald-800 transition"
+              title="خط چھوٹا کریں"
+            >A-</button>
+            <span class="text-emerald-600 text-xs">|</span>
+            <button
+              type="button"
+              onclick="adjustFontSize(1)"
+              class="px-2.5 py-1.5 text-xs font-sans font-bold hover:bg-emerald-800 transition"
+              title="خط بڑا کریں"
+            >A+</button>
+          </div>
+
+          <button
+            type="button"
+            onclick="openManageModal()"
+            class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-emerald-950 shadow-sm transition flex items-center gap-1.5"
+          >
+            <span>➕ الفاظ شامل / JSON بیک اپ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="mt-3 grid grid-cols-2 gap-2 bg-emerald-950/60 p-1.5 rounded-2xl">
+        <button
+          type="button"
+          id="tabBtnAll"
+          onclick="switchMainTab('all')"
+          class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-emerald-950 shadow flex items-center justify-center gap-2"
+        >
+          <span>📖 تمام عبارات</span>
+          <span
+            id="allCountBadge"
+            class="bg-emerald-100 text-emerald-900 text-xs font-sans font-extrabold px-2 py-0.5 rounded-full"
+          >0</span>
+        </button>
+
+        <button
+          type="button"
+          id="tabBtnRevision"
+          onclick="switchMainTab('revision')"
+          class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-emerald-100 hover:bg-emerald-800/60 flex items-center justify-center gap-2"
+        >
+          <span>⭐ نشان زدہ دہرائی</span>
+          <span
+            id="markedCountBadge"
+            class="bg-amber-400 text-slate-950 text-xs font-sans font-extrabold px-2 py-0.5 rounded-full"
+          >0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== UPLOAD PROGRESS BANNER ==================== -->
+  <div id="uploadProgressBanner" class="hidden bg-amber-100 border-b border-amber-300 px-4 py-2.5">
+    <div class="max-w-6xl mx-auto space-y-1.5">
+      <div class="flex items-center justify-between text-xs font-bold text-amber-950">
+        <span id="uploadProgressText">Firebase ڈیٹابیس میں محفوظ ہو رہا ہے...</span>
+        <span id="uploadProgressPct" class="font-sans">0%</span>
+      </div>
+      <div class="w-full bg-amber-200 rounded-full h-2 overflow-hidden">
+        <div id="uploadProgressBar" class="bg-emerald-700 h-2 rounded-full transition-all duration-200" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
+
+    <!-- EMPTY DATABASE STATE (Shown when /arabic_book/words has 0 items) -->
+    <div id="emptyDatabaseState" class="hidden bg-white rounded-3xl border-2 border-dashed border-emerald-300 p-6 sm:p-10 text-center space-y-4 shadow-sm">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-3xl">
+        📚
+      </div>
+      <div class="space-y-1.5">
+        <h2 class="text-lg sm:text-xl font-bold text-emerald-950">
+          مشترکہ کتاب میں ابھی کوئی عبارت موجود نہیں ہے
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto">
+          آپ کی ایپ اب براہِ راست <strong>Firebase Realtime Database</strong> سے جڑی ہوئی ہے۔ اپنی محفوظ کردہ <span dir="ltr" class="font-mono bg-emerald-50 text-emerald-900 px-1.5 py-0.5 rounded">.json</span> بیک اپ فائلیں اپ لوڈ کریں تاکہ تمام صفحات فوراً آپ اور آپ کے دوست دونوں کے پاس لائیو ظاہر ہو جائیں۔
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <label class="px-5 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold cursor-pointer shadow-md transition flex items-center gap-2">
+          <span>⬆️ JSON بیک اپ فائل اپ لوڈ کریں (.json)</span>
+          <input type="file" accept=".json" multiple onchange="handleJsonFilesUpload(event)" class="hidden" />
+        </label>
+        <button
+          type="button"
+          onclick="openManageModal()"
+          class="px-5 py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 text-xs sm:text-sm font-bold transition"
+        >
+          ➕ دستی طور پر نیا لفظ شامل کریں
+        </button>
+      </div>
+    </div>
+
+    <!-- ACTIVE WORKSPACE (Shown when words exist in Firebase) -->
+    <div id="activeWorkspace" class="space-y-4">
+
+      <!-- Filter, Search & Study Tools Card -->
+      <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <!-- Row 1: Page Filter, Topic Filter, Search -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <!-- Page Dropdown -->
+          <div class="md:col-span-4">
+            <label for="pageSelect" class="block text-xs font-bold text-slate-600 mb-1">
+              صفحہ منتخب کریں:
+            </label>
+            <select
+              id="pageSelect"
+              onchange="onPageFilterChange()"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            ></select>
+          </div>
+
+          <!-- Topic/Title Filter -->
+          <div class="md:col-span-4">
+            <label for="topicSelect" class="block text-xs font-bold text-slate-600 mb-1">
+              باب / عنوان منتخب کریں:
+            </label>
+            <select
+              id="topicSelect"
+              onchange="renderCards()"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            >
+              <option value="ALL">تمام ابواب و عنوانات</option>
+            </select>
+          </div>
+
+          <!-- Search Input (Urdu & Diacritic-Insensitive Arabic) -->
+          <div class="md:col-span-4">
+            <label for="searchInput" class="block text-xs font-bold text-slate-600 mb-1">
+              اردو یا عربی تلاش (بغیر اعراب بھی):
+            </label>
+            <input
+              type="text"
+              id="searchInput"
+              oninput="renderCards()"
+              placeholder="مثلاً: دروازہ یا اغلق یا الباب..."
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            />
+          </div>
+        </div>
+
+        <!-- Horizontal Quick Page Pills -->
+        <div id="pagePillsBar" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+
+        <!-- Row 2: Self-Test Toggles, Flashcard Quiz & Prev/Next Page -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="toggleUrduBtn"
+              onclick="toggleLanguageBlur('urdu')"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition"
+            >
+              👁️ اردو چھپائیں
+            </button>
+            <button
+              type="button"
+              id="toggleArabicBtn"
+              onclick="toggleLanguageBlur('arabic')"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition"
+            >
+              👁️ عربی چھپائیں
+            </button>
+            <button
+              type="button"
+              id="quizToggleBtn"
+              onclick="toggleQuizMode()"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-2xs transition"
+            >
+              🎯 فلیش کارڈ کوئز موڈ
+            </button>
+            <button
+              type="button"
+              id="copyWhatsAppBtn"
+              onclick="copyCurrentListForWhatsApp()"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 transition"
+            >
+              📋 واٹس ایپ کے لیے کاپی
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              onclick="stepPage(-1)"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold transition"
+            >
+              ➡️ پچھلا صفحہ
+            </button>
+            <button
+              type="button"
+              onclick="stepPage(1)"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold transition"
+            >
+              اگلا صفحہ ⬅️
+            </button>
+          </div>
+        </div>
+
+        <!-- Status Summary Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-xs text-amber-950">
+          <span id="viewHeadingText" class="font-bold text-emerald-950 chapter-badge text-sm"></span>
+          <span id="viewCounterText" class="font-bold text-emerald-900"></span>
+        </div>
+      </div>
+
+      <!-- FLASHCARD QUIZ PANEL (Hidden unless toggled) -->
+      <div id="flashcardQuizBox" class="hidden bg-white rounded-3xl border-2 border-amber-300 p-5 sm:p-8 shadow-md text-center space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-500">
+          <span id="quizIndexBadge" class="bg-amber-100 text-amber-950 px-3 py-1 rounded-full">کارڈ 1 / 1</span>
+          <span id="quizMetaBadge" class="bg-emerald-50 text-emerald-900 px-3 py-1 rounded-full border border-emerald-200"></span>
+          <button
+            type="button"
+            onclick="toggleQuizMode(false)"
+            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold"
+          >✕ کوئز بند کریں</button>
+        </div>
+
+        <div class="py-4 space-y-4">
+          <div id="quizUrduText" class="urdu-text text-xl sm:text-2xl font-bold text-slate-900"></div>
+
+          <div class="pt-3 border-t border-slate-100">
+            <button
+              type="button"
+              id="quizRevealBtn"
+              onclick="revealQuizAnswer()"
+              class="px-5 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm transition"
+            >
+              👁️ عربی جواب دیکھیں
+            </button>
+            <div id="quizArabicText" dir="rtl" class="hidden arabic-text text-2xl sm:text-3xl font-bold text-emerald-950 mt-2"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button
+            type="button"
+            onclick="moveQuizCard(-1)"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold"
+          >➡️ پچھلا کارڈ</button>
+
+          <button
+            type="button"
+            id="quizToggleMarkBtn"
+            onclick="toggleQuizCardBookmark()"
+            class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-sm"
+          >⭐ نشان لگائیں / ہٹائیں</button>
+
+          <button
+            type="button"
+            onclick="moveQuizCard(1)"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold"
+          >اگلا کارڈ ⬅️</button>
+        </div>
+      </div>
+
+      <!-- PHRASES GRID -->
+      <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+    </div>
+
+  </main>
+
+  <!-- ==================== MANAGE / JSON BACKUP MODAL ==================== -->
+  <div id="manageModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-5 my-auto max-h-[92vh] overflow-y-auto">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-emerald-950">➕ الفاظ شامل کریں اور JSON بیک اپ سنبھالیں</h2>
+          <p class="text-xs text-slate-500">تمام تبدیلیاں فوراً آپ اور آپ کے دوست دونوں کے پاس لائیو محفوظ ہوں گی</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeManageModal()"
+          class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center"
+        >✕</button>
+      </div>
+
+      <!-- Section A: JSON Upload & Full Download -->
+      <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-emerald-950">☁️ JSON بیک اپ فائل اپ لوڈ / ڈاؤن لوڈ</h3>
+          <span id="modalCloudCountBadge" class="text-xs font-bold bg-white text-emerald-900 px-2.5 py-1 rounded-full border border-emerald-200">
+            0 صفحات | 0 الفاظ
+          </span>
+        </div>
+        <p class="text-xs text-slate-600">
+          ایک یا ایک سے زیادہ <span dir="ltr" class="font-mono bg-white px-1 rounded">.json</span> فائلیں منتخب کریں۔ نئے الفاظ بغیر پرانے الفاظ یا نشانات کو مٹائے خودبخود شامل (Merge) ہو جائیں گے۔
+        </p>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold cursor-pointer shadow-sm transition flex items-center gap-2">
+            <span>⬆️ JSON فائلیں اپ لوڈ کریں (.json)</span>
+            <input type="file" accept=".json" multiple onchange="handleJsonFilesUpload(event)" class="hidden" />
+          </label>
+
+          <button
+            type="button"
+            onclick="downloadFullJsonBackup()"
+            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold transition"
+          >
+            ⬇️ مکمل بیک اپ ڈاؤن لوڈ (arabic_book_full_backup.json)
+          </button>
+        </div>
+      </div>
+
+      <!-- Section B: Add Single Phrase Manually -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">✍️ ایک نیا لفظ یا جملہ دستی طور پر شامل کریں</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="manualPageInput" class="block text-xs font-bold text-slate-700 mb-1">صفحہ نمبر:</label>
+            <input
+              type="text"
+              id="manualPageInput"
+              placeholder="مثلاً: صفحہ 44"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label for="manualTitleInput" class="block text-xs font-bold text-slate-700 mb-1">باب / عنوان:</label>
+            <input
+              type="text"
+              id="manualTitleInput"
+              placeholder="مثلاً: أَسْئِلَةٌ وَأَجْوِبَةٌ حَوْلَ التَّعَارُفِ"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+            />
+          </div>
+        </div>
+        <div>
+          <label for="manualUrduInput" class="block text-xs font-bold text-slate-700 mb-1">اردو ترجمہ:</label>
+          <input
+            type="text"
+            id="manualUrduInput"
+            placeholder="مثلاً: ١: آپ کے یہاں پانی زیر زمین ہے یا واٹر سپلائی ہے؟"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label for="manualArabicInput" class="block text-xs font-bold text-slate-700 mb-1">عربی عبارت (مع اعراب):</label>
+          <input
+            type="text"
+            id="manualArabicInput"
+            placeholder="مثلاً: ١: هَلْ تَعْتَمِدُونَ عَلَى الْمِيَاهِ الْجَوْفِيَّةِ أَمْ مِيَاهِ الْإِسَالَةِ الْحُكُومِيَّةِ؟"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base arabic-text"
+          />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-amber-900 cursor-pointer">
+            <input type="checkbox" id="manualMarkCheckbox" class="rounded text-emerald-600" />
+            <span>⭐ ساتھ ہی دہرائی کے لیے نشان زد بھی کریں</span>
+          </label>
+          <button
+            type="button"
+            onclick="addSingleManualPhrase()"
+            class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-sm transition"
+          >
+            مشترکہ کتاب میں محفوظ کریں
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="flex justify-end pt-1">
+        <button
+          type="button"
+          onclick="closeManageModal()"
+          class="px-5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold"
+        >
+          بند کریں
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2"
+  >
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">محفوظ ہو گیا</span>
+  </div>
+
+  <!-- ==================== FIREBASE REALTIME DATABASE SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      update,
+      set
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    // Exact Firebase configuration provided by user
+    const firebaseConfig = {
+      apiKey: "AIzaSyDYtxTO_8tMSSASqbm3DM-8X84jti9XzeU",
+      authDomain: "arabic-book-aab90.firebaseapp.com",
+      databaseURL: "https://arabic-book-aab90-default-rtdb.firebaseio.com",
+      projectId: "arabic-book-aab90",
+      storageBucket: "arabic-book-aab90.firebasestorage.app",
+      messagingSenderId: "641138627562",
+      appId: "1:641138627562:web:ff411c0d50db1adbe81893",
+      measurementId: "G-4KTS17JGFT"
+    };
+
+    // Initialize Firebase & Realtime Database
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const wordsRef = ref(db, "arabic_book/words");
+    const revisionMapRef = ref(db, "arabic_book/revisionMap");
+    const connectedRef = ref(db, ".info/connected");
+
+    // Application State
+    const state = {
+      wordsMap: {},           // { [id]: { id, page, title, urdu, arabic, order } }
+      revisionMap: {},        // { [id]: true }
+      wordsList: [],          // Sorted array derived from wordsMap
+      activeTab: "all",       // "all" | "revision"
+      selectedPage: "ALL",
+      blurUrdu: false,
+      blurArabic: false,
+      fontStep: 0,
+      quizActive: false,
+      quizIndex: 0,
+      quizRevealed: false
+    };
+
+    // =========================================================================
+    // HELPERS: NATURAL SORTING & DIACRITICS REMOVAL
+    // =========================================================================
+    function extractPageNum(pageStr) {
+      if (!pageStr) return 999999;
+      const m = String(pageStr).match(/\d+/);
+      return m ? parseInt(m[0], 10) : 999999;
+    }
+
+    function extractItemSeq(item) {
+      if (typeof item.order === "number") return item.order;
+      if (item.id) {
+        const m = String(item.id).match(/_(\d+)$/);
+        if (m) return parseInt(m[1], 10);
+      }
+      return 999999;
+    }
+
+    function normalizeArabic(text) {
+      if (!text) return "";
+      return String(text)
+        // Remove tashkeel & Quranic marks
+        .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+        // Normalize Alef variants
+        .replace(/[أإآٱ]/g, "ا")
+        // Normalize Ya / Alef Maqsura
+        .replace(/[ى]/g, "ي")
+        // Normalize Ta Marbuta
+        .replace(/[ة]/g, "ه")
+        .toLowerCase();
+    }
+
+    function sanitizeFirebaseKey(rawKey, fallback) {
+      const cleaned = String(rawKey || "")
+        .trim()
+        .replace(/[.#$\[\]\/]/g, "_");
+      return cleaned || fallback;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // =========================================================================
+    // REAL-TIME LISTENERS (CONNECTION, WORDS, REVISION MAP)
+    // =========================================================================
+    onValue(connectedRef, (snap) => {
+      const dot = document.getElementById("syncStatusDot");
+      const text = document.getElementById("syncStatusText");
+      if (snap.val() === true) {
+        dot.textContent = "🟢";
+        text.textContent = "لائیو سنک فعال";
+      } else {
+        dot.textContent = "🟡";
+        text.textContent = "جڑ رہا ہے...";
+      }
+    });
+
+    onValue(
+      wordsRef,
+      (snapshot) => {
+        const val = snapshot.val();
+        state.wordsMap = val && typeof val === "object" ? val : {};
+        rebuildSortedWordsList();
+        refreshUI();
+      },
+      (error) => {
+        console.error("Realtime Database words read error:", error);
+        showToast("ڈیٹابیس پڑھنے میں خرابی پیش آئی", "⚠️");
+      }
+    );
+
+    onValue(
+      revisionMapRef,
+      (snapshot) => {
+        const val = snapshot.val();
+        state.revisionMap = val && typeof val === "object" ? val : {};
+        refreshUI();
+      },
+      (error) => {
+        console.error("Realtime Database revisionMap read error:", error);
+      }
+    );
+
+    function rebuildSortedWordsList() {
+      const arr = Object.entries(state.wordsMap)
+        .map(([key, item]) => ({
+          id: item.id || key,
+          page: item.page || "دیگر",
+          title: item.title || "",
+          urdu: item.urdu || "",
+          arabic: item.arabic || "",
+          order: typeof item.order === "number" ? item.order : extractItemSeq({ id: item.id || key })
+        }))
+        .filter((w) => w.urdu && w.arabic);
+
+      arr.sort((a, b) => {
+        const pDiff = extractPageNum(a.page) - extractPageNum(b.page);
+        if (pDiff !== 0) return pDiff;
+        const oDiff = extractItemSeq(a) - extractItemSeq(b);
+        if (oDiff !== 0) return oDiff;
+        return String(a.id).localeCompare(String(b.id));
+      });
+
+      state.wordsList = arr;
+    }
+
+    // =========================================================================
+    // UI REFRESH & FILTER DROPDOWNS
+    // =========================================================================
+    function getPageGroups() {
+      const map = new Map();
+      state.wordsList.forEach((w) => {
+        const p = w.page.trim();
+        if (!map.has(p)) {
+          map.set(p, { page: p, title: w.title || "", num: extractPageNum(p), count: 0 });
+        } else if (!map.get(p).title && w.title) {
+          map.get(p).title = w.title;
+        }
+        map.get(p).count += 1;
+      });
+      return Array.from(map.values()).sort((a, b) => a.num - b.num);
+    }
+
+    function refreshUI() {
+      const totalCount = state.wordsList.length;
+      const markedCount = state.wordsList.filter((w) => Boolean(state.revisionMap[w.id])).length;
+      const pageGroups = getPageGroups();
+
+      document.getElementById("allCountBadge").textContent = totalCount;
+      document.getElementById("markedCountBadge").textContent = markedCount;
+      document.getElementById("modalCloudCountBadge").textContent = `${pageGroups.length} صفحات | ${totalCount} الفاظ`;
+
+      const emptyBox = document.getElementById("emptyDatabaseState");
+      const activeBox = document.getElementById("activeWorkspace");
+
+      if (totalCount === 0) {
+        emptyBox.classList.remove("hidden");
+        activeBox.classList.add("hidden");
+        return;
+      }
+
+      emptyBox.classList.add("hidden");
+      activeBox.classList.remove("hidden");
+
+      populatePageDropdownAndPills(pageGroups);
+      populateTopicDropdown();
+      renderCards();
+
+      if (state.quizActive) {
+        renderQuizCard();
+      }
+    }
+
+    function populatePageDropdownAndPills(pageGroups) {
+      const select = document.getElementById("pageSelect");
+      const pillsBar = document.getElementById("pagePillsBar");
+
+      let optHtml = `<option value="ALL">تمام صفحات (${state.wordsList.length})</option>`;
+      pageGroups.forEach((g) => {
+        const label = g.title ? `${g.page} — ${g.title} (${g.count})` : `${g.page} (${g.count})`;
+        optHtml += `<option value="${escapeHtml(g.page)}">${escapeHtml(label)}</option>`;
+      });
+      select.innerHTML = optHtml;
+
+      if (state.selectedPage && [...select.options].some((o) => o.value === state.selectedPage)) {
+        select.value = state.selectedPage;
+      } else {
+        state.selectedPage = "ALL";
+        select.value = "ALL";
+      }
+
+      // Render quick horizontal pills
+      const allActive = state.selectedPage === "ALL";
+      let pillsHtml = `
+        <button
+          type="button"
+          onclick="selectPageFromPill('ALL')"
+          class="shrink-0 px-3 py-1 rounded-full text-xs font-bold border transition ${
+            allActive
+              ? "bg-emerald-700 text-white border-emerald-700"
+              : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+          }"
+        >تمام صفحات</button>
+      `;
+
+      pageGroups.forEach((g) => {
+        const isActive = state.selectedPage === g.page;
+        pillsHtml += `
+          <button
+            type="button"
+            onclick="selectPageFromPill('${escapeHtml(g.page)}')"
+            class="shrink-0 px-3 py-1 rounded-full text-xs font-bold border transition ${
+              isActive
+                ? "bg-emerald-700 text-white border-emerald-700"
+                : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+            }"
+          >${escapeHtml(g.page)}</button>
+        `;
+      });
+
+      pillsBar.innerHTML = pillsHtml;
+    }
+
+    function populateTopicDropdown() {
+      const topicSelect = document.getElementById("topicSelect");
+      const prev = topicSelect.value;
+      const topics = new Set();
+
+      state.wordsList.forEach((w) => {
+        if ((state.selectedPage === "ALL" || w.page === state.selectedPage) && w.title) {
+          topics.add(w.title);
+        }
+      });
+
+      let html = `<option value="ALL">تمام ابواب و عنوانات</option>`;
+      Array.from(topics).forEach((t) => {
+        html += `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`;
+      });
+      topicSelect.innerHTML = html;
+
+      if ([...topicSelect.options].some((o) => o.value === prev)) {
+        topicSelect.value = prev;
+      } else {
+        topicSelect.value = "ALL";
+      }
+    }
+
+    function getFilteredWords() {
+      const selectedPage = document.getElementById("pageSelect")?.value || "ALL";
+      const selectedTopic = document.getElementById("topicSelect")?.value || "ALL";
+      const rawQuery = (document.getElementById("searchInput")?.value || "").trim();
+      const normQuery = normalizeArabic(rawQuery);
+
+      return state.wordsList.filter((w) => {
+        if (state.activeTab === "revision" && !state.revisionMap[w.id]) {
+          return false;
+        }
+        if (selectedPage !== "ALL" && w.page !== selectedPage) {
+          return false;
+        }
+        if (selectedTopic !== "ALL" && w.title !== selectedTopic) {
+          return false;
+        }
+        if (normQuery) {
+          const matchUrdu = w.urdu.toLowerCase().includes(rawQuery.toLowerCase());
+          const matchArabic = normalizeArabic(w.arabic).includes(normQuery);
+          const matchPage = w.page.toLowerCase().includes(rawQuery.toLowerCase());
+          const matchTitle = normalizeArabic(w.title).includes(normQuery);
+          return matchUrdu || matchArabic || matchPage || matchTitle;
+        }
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // RENDER CARDS & REAL-TIME REVISION TOGGLE
+    // =========================================================================
+    window.renderCards = function () {
+      if (state.wordsList.length === 0) return;
+
+      const grid = document.getElementById("cardsGrid");
+      const filtered = getFilteredWords();
+
+      // Update Heading & Counter
+      const headingEl = document.getElementById("viewHeadingText");
+      const counterEl = document.getElementById("viewCounterText");
+      const selPage = document.getElementById("pageSelect").value;
+
+      if (state.activeTab === "revision") {
+        headingEl.textContent = selPage === "ALL"
+          ? "⭐ مشترکہ نشان زدہ دہرائی (تمام صفحات)"
+          : `⭐ مشترکہ نشان زدہ دہرائی — ${selPage}`;
+      } else {
+        const firstTitle = filtered[0]?.title;
+        headingEl.textContent = selPage === "ALL"
+          ? "📖 تمام عبارات (مجموعی فہرست)"
+          : firstTitle
+            ? `📖 ${selPage} — ${firstTitle}`
+            : `📖 ${selPage}`;
+      }
+
+      const markedInFilter = filtered.filter((w) => Boolean(state.revisionMap[w.id])).length;
+      counterEl.textContent = `کل عبارات: ${filtered.length} | نشان زدہ: ${markedInFilter}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-2">
+            <div class="text-3xl">${state.activeTab === "revision" ? "🌟" : "🔍"}</div>
+            <p class="text-sm font-bold text-slate-700">
+              ${
+                state.activeTab === "revision"
+                  ? "اس فلٹر میں ابھی کوئی عبارت نشان زدہ نہیں ہے۔ کسی بھی کارڈ پر کلک کر کے مشترکہ نشان لگائیں۔"
+                  : "آپ کی تلاش یا فلٹر کے مطابق کوئی عبارت نہیں ملی۔"
+              }
+            </p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((w) => {
+          const isMarked = Boolean(state.revisionMap[w.id]);
+          const cardClasses = isMarked
+            ? "bg-amber-100/90 border-amber-400 ring-2 ring-amber-300/70"
+            : "bg-white border-slate-200 hover:border-emerald-400";
+
+          const starBadge = isMarked
+            ? `<button type="button" onclick="event.stopPropagation(); toggleRevisionBookmark('${escapeHtml(w.id)}')" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-white shadow-2xs hover:bg-amber-600 transition">⭐ نشان زدہ</button>`
+            : `<button type="button" onclick="event.stopPropagation(); toggleRevisionBookmark('${escapeHtml(w.id)}')" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 transition">☆ نشان لگائیں</button>`;
+
+          const revealBtn = (state.blurUrdu || state.blurArabic)
+            ? `<button type="button" onclick="event.stopPropagation(); this.closest('.word-card').classList.toggle('revealed-temporarily')" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">👁️ دکھائیں</button>`
+            : "";
+
+          return `
+            <div
+              onclick="toggleRevisionBookmark('${escapeHtml(w.id)}')"
+              class="word-card group cursor-pointer select-none rounded-2xl border p-3.5 shadow-2xs transition-all active:scale-[0.99] flex items-center justify-between gap-3 ${cardClasses}"
+            >
+              <!-- Right Side: Urdu Meaning & Badges -->
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="text-[11px] font-bold text-emerald-900 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                    ${escapeHtml(w.page)}
+                  </span>
+                  ${starBadge}
+                  ${revealBtn}
+                </div>
+                <div class="urdu-text font-bold text-slate-900 break-words ${state.blurUrdu ? "text-blurred" : ""}">
+                  ${escapeHtml(w.urdu)}
+                </div>
+              </div>
+
+              <!-- Left Side: Vocalized Arabic Phrase -->
+              <div class="text-left shrink-0 max-w-[54%]">
+                <div
+                  dir="rtl"
+                  class="arabic-text font-bold text-emerald-950 ${state.blurArabic ? "text-blurred" : ""}"
+                >
+                  ${escapeHtml(w.arabic)}
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    };
+
+    window.toggleRevisionBookmark = async function (wordId) {
+      if (!wordId) return;
+      const currentlyMarked = Boolean(state.revisionMap[wordId]);
+      const nextVal = currentlyMarked ? null : true;
+      const wordObj = state.wordsMap[wordId];
+
+      try {
+        await update(revisionMapRef, { [wordId]: nextVal });
+        showToast(
+          nextVal
+            ? `⭐ "${wordObj?.urdu || "عبارت"}" مشترکہ دہرائی میں شامل ہو گئی`
+            : `✓ "${wordObj?.urdu || "عبارت"}" سے نشان ہٹا دیا گیا`,
+          nextVal ? "⭐" : "✓"
+        );
+      } catch (err) {
+        console.error("Failed to toggle revision bookmark:", err);
+        showToast("نشان محفوظ کرنے میں خرابی پیش آئی", "⚠️");
+      }
+    };
+
+    // =========================================================================
+    // JSON BACKUP UPLOAD (MERGE WITHOUT OVERWRITING) & FULL EXPORT
+    // =========================================================================
+    window.handleJsonFilesUpload = async function (event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      const wordUpdates = {};
+      const revisionUpdates = {};
+      let addedCount = 0;
+      let firstNewPage = "";
+
+      // Build existing content signature set to prevent duplicates even if ID differs
+      const existingSignatures = new Set(
+        state.wordsList.map((w) => `${w.page}|${w.urdu}|${w.arabic}`)
+      );
+
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+
+          const rawWords = Array.isArray(parsed)
+            ? parsed
+            : parsed && Array.isArray(parsed.words)
+              ? parsed.words
+              : null;
+
+          if (!rawWords) {
+            showToast(`فائل "${file.name}" کا فارمیٹ درست نہیں`, "⚠️");
+            continue;
+          }
+
+          const fileRevMap =
+            parsed && parsed.revisionMap && typeof parsed.revisionMap === "object"
+              ? parsed.revisionMap
+              : {};
+
+          rawWords.forEach((raw, idx) => {
+            const rawPage = String(raw.page || "دیگر").trim();
+            const page = /^\d+$/.test(rawPage) ? `صفحہ ${rawPage}` : rawPage;
+            const title = String(raw.title || raw.chapter || "").trim();
+            const urdu = String(raw.urdu || "").trim();
+            const arabic = String(raw.arabic || "").trim();
+            if (!urdu || !arabic) return;
+
+            const safeId = sanitizeFirebaseKey(
+              raw.id,
+              `p${extractPageNum(page)}_${Date.now()}_${idx}`
+            );
+
+            // Preserve revision mark from file if not already set in Firebase
+            const isMarkedInFile = Boolean(raw.marked) || Boolean(fileRevMap[raw.id]);
+            if (isMarkedInFile && !state.revisionMap[safeId]) {
+              revisionUpdates[safeId] = true;
+            }
+
+            // Do NOT overwrite existing words in Firebase
+            const sig = `${page}|${urdu}|${arabic}`;
+            if (state.wordsMap[safeId] || existingSignatures.has(sig)) {
+              return;
+            }
+
+            existingSignatures.add(sig);
+            if (!firstNewPage) firstNewPage = page;
+
+            wordUpdates[safeId] = {
+              id: safeId,
+              page,
+              title,
+              urdu,
+              arabic,
+              order: extractItemSeq({ id: safeId, order: idx + 1 })
+            };
+            addedCount += 1;
+          });
+        } catch (err) {
+          console.error("JSON file parse error:", err);
+          showToast(`فائل "${file.name}" پڑھنے میں غلطی ہوئی`, "⚠️");
+        }
+      }
+
+      event.target.value = "";
+
+      const banner = document.getElementById("uploadProgressBanner");
+      const bar = document.getElementById("uploadProgressBar");
+      const pctEl = document.getElementById("uploadProgressPct");
+      const txtEl = document.getElementById("uploadProgressText");
+
+      try {
+        if (addedCount > 0) {
+          banner.classList.remove("hidden");
+          bar.style.width = "40%";
+          pctEl.textContent = "40%";
+          txtEl.textContent = `${addedCount} نئی عبارات Firebase میں محفوظ ہو رہی ہیں...`;
+
+          await update(wordsRef, wordUpdates);
+
+          bar.style.width = "100%";
+          pctEl.textContent = "100%";
+        }
+
+        if (Object.keys(revisionUpdates).length > 0) {
+          await update(revisionMapRef, revisionUpdates);
+        }
+
+        if (addedCount > 0) {
+          if (firstNewPage) {
+            state.selectedPage = firstNewPage;
+          }
+          closeManageModal();
+          showToast(`ماشاء اللہ! ${addedCount} نئی عبارات لائیو کتاب میں شامل ہو گئیں`, "🎉");
+        } else {
+          showToast("یہ تمام صفحات پہلے سے مشترکہ کتاب میں موجود ہیں!", "ℹ️");
+        }
+      } catch (err) {
+        console.error("Firebase batch update error:", err);
+        showToast("Firebase میں ڈیٹا محفوظ کرتے وقت خرابی ہوئی", "⚠️");
+      } finally {
+        setTimeout(() => {
+          banner.classList.add("hidden");
+          bar.style.width = "0%";
+        }, 1000);
+      }
+    };
+
+    window.downloadFullJsonBackup = function () {
+      const backupObj = {
+        revisionMap: state.revisionMap || {},
+        words: state.wordsList.map((w) => ({
+          id: w.id,
+          page: w.page,
+          title: w.title,
+          urdu: w.urdu,
+          arabic: w.arabic
+        }))
+      };
+
+      const dataStr =
+        "data:text/json;charset=utf-8," +
+        encodeURIComponent(JSON.stringify(backupObj, null, 2));
+      const link = document.createElement("a");
+      link.setAttribute("href", dataStr);
+      link.setAttribute("download", "arabic_book_full_backup.json");
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast("مکمل JSON بیک اپ ڈاؤن لوڈ ہو گیا", "⬇️");
+    };
+
+    // =========================================================================
+    // MANUAL SINGLE PHRASE ADDITION
+    // =========================================================================
+    window.addSingleManualPhrase = async function () {
+      const rawPage = document.getElementById("manualPageInput").value.trim();
+      const page = rawPage ? (/^\d+$/.test(rawPage) ? `صفحہ ${rawPage}` : rawPage) : "اضافی";
+      const title = document.getElementById("manualTitleInput").value.trim();
+      const urdu = document.getElementById("manualUrduInput").value.trim();
+      const arabic = document.getElementById("manualArabicInput").value.trim();
+      const shouldMark = document.getElementById("manualMarkCheckbox").checked;
+
+      if (!urdu || !arabic) {
+        showToast("براہ کرم اردو اور عربی دونوں خانے پُر کریں", "⚠️");
+        return;
+      }
+
+      const pageNum = extractPageNum(page);
+      const countOnPage = state.wordsList.filter((w) => w.page === page).length + 1;
+      const newId = sanitizeFirebaseKey(
+        `p${pageNum}_${countOnPage}_${Date.now().toString().slice(-4)}`,
+        `w_${Date.now()}`
+      );
+
+      try {
+        await set(ref(db, `arabic_book/words/${newId}`), {
+          id: newId,
+          page,
+          title,
+          urdu,
+          arabic,
+          order: countOnPage
+        });
+
+        if (shouldMark) {
+          await update(revisionMapRef, { [newId]: true });
+        }
+
+        document.getElementById("manualUrduInput").value = "";
+        document.getElementById("manualArabicInput").value = "";
+        document.getElementById("manualMarkCheckbox").checked = false;
+
+        state.selectedPage = page;
+        closeManageModal();
+        showToast("نئی عبارت مشترکہ کتاب میں شامل ہو گئی!", "✅");
+      } catch (err) {
+        console.error("Manual add error:", err);
+        showToast("محفوظ کرنے میں خرابی ہوئی", "⚠️");
+      }
+    };
+
+    // =========================================================================
+    // FLASHCARD QUIZ MODE
+    // =========================================================================
+    window.toggleQuizMode = function (forceState) {
+      const filtered = getFilteredWords();
+      if (filtered.length === 0 && forceState !== false) {
+        showToast("کوئز کے لیے اس فہرست میں کوئی عبارت موجود نہیں", "ℹ️");
+        return;
+      }
+
+      state.quizActive = typeof forceState === "boolean" ? forceState : !state.quizActive;
+      state.quizIndex = 0;
+      state.quizRevealed = false;
+
+      const quizBox = document.getElementById("flashcardQuizBox");
+      if (state.quizActive) {
+        quizBox.classList.remove("hidden");
+        renderQuizCard();
+      } else {
+        quizBox.classList.add("hidden");
+      }
+    };
+
+    function renderQuizCard() {
+      const list = getFilteredWords();
+      if (list.length === 0) {
+        toggleQuizMode(false);
+        return;
+      }
+      if (state.quizIndex >= list.length) state.quizIndex = 0;
+      if (state.quizIndex < 0) state.quizIndex = list.length - 1;
+
+      const card = list[state.quizIndex];
+      const isMarked = Boolean(state.revisionMap[card.id]);
+
+      document.getElementById("quizIndexBadge").textContent = `کارڈ ${state.quizIndex + 1} / ${list.length}`;
+      document.getElementById("quizMetaBadge").textContent = card.title ? `${card.page} — ${card.title}` : card.page;
+      document.getElementById("quizUrduText").textContent = card.urdu;
+
+      const arabicEl = document.getElementById("quizArabicText");
+      const revealBtn = document.getElementById("quizRevealBtn");
+      arabicEl.textContent = card.arabic;
+
+      if (state.quizRevealed) {
+        arabicEl.classList.remove("hidden");
+        revealBtn.classList.add("hidden");
+      } else {
+        arabicEl.classList.add("hidden");
+        revealBtn.classList.remove("hidden");
+      }
+
+      const markBtn = document.getElementById("quizToggleMarkBtn");
+      markBtn.textContent = isMarked ? "⭐ نشان زدہ ہے (ہٹائیں)" : "☆ دہرائی کے لیے نشان لگائیں";
+    }
+
+    window.revealQuizAnswer = function () {
+      state.quizRevealed = true;
+      renderQuizCard();
+    };
+
+    window.moveQuizCard = function (delta) {
+      state.quizIndex += delta;
+      state.quizRevealed = false;
+      renderQuizCard();
+    };
+
+    window.toggleQuizCardBookmark = async function () {
+      const list = getFilteredWords();
+      if (list.length === 0) return;
+      const card = list[state.quizIndex];
+      await toggleRevisionBookmark(card.id);
+    };
+
+    // =========================================================================
+    // TABS, PAGE STEPPING, BLUR TOGGLES, FONT & MODAL CONTROLS
+    // =========================================================================
+    window.switchMainTab = function (tab) {
+      state.activeTab = tab;
+      const allBtn = document.getElementById("tabBtnAll");
+      const revBtn = document.getElementById("tabBtnRevision");
+
+      if (tab === "all") {
+        allBtn.className = "py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-emerald-950 shadow flex items-center justify-center gap-2";
+        revBtn.className = "py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-emerald-100 hover:bg-emerald-800/60 flex items-center justify-center gap-2";
+      } else {
+        revBtn.className = "py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-emerald-950 shadow flex items-center justify-center gap-2";
+        allBtn.className = "py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-emerald-100 hover:bg-emerald-800/60 flex items-center justify-center gap-2";
+      }
+
+      if (state.quizActive) {
+        state.quizIndex = 0;
+        state.quizRevealed = false;
+        renderQuizCard();
+      }
+      renderCards();
+    };
+
+    window.onPageFilterChange = function () {
+      state.selectedPage = document.getElementById("pageSelect").value;
+      populatePageDropdownAndPills(getPageGroups());
+      populateTopicDropdown();
+      renderCards();
+      if (state.quizActive) {
+        state.quizIndex = 0;
+        renderQuizCard();
+      }
+    };
+
+    window.selectPageFromPill = function (pageVal) {
+      const sel = document.getElementById("pageSelect");
+      if (sel) {
+        sel.value = pageVal;
+        onPageFilterChange();
+      }
+    };
+
+    window.stepPage = function (step) {
+      const sel = document.getElementById("pageSelect");
+      const options = [...sel.options].map((o) => o.value);
+      if (options.length <= 1) return;
+      const idx = options.indexOf(sel.value);
+      let next = idx + step;
+      if (next < 0) next = options.length - 1;
+      if (next >= options.length) next = 0;
+      sel.value = options[next];
+      onPageFilterChange();
+    };
+
+    window.toggleLanguageBlur = function (lang) {
+      if (lang === "urdu") {
+        state.blurUrdu = !state.blurUrdu;
+        document.getElementById("toggleUrduBtn").textContent = state.blurUrdu
+          ? "🙈 اردو دکھائیں"
+          : "👁️ اردو چھپائیں";
+      } else {
+        state.blurArabic = !state.blurArabic;
+        document.getElementById("toggleArabicBtn").textContent = state.blurArabic
+          ? "🙈 عربی دکھائیں"
+          : "👁️ عربی چھپائیں";
+      }
+      renderCards();
+    };
+
+    window.adjustFontSize = function (delta) {
+      state.fontStep = Math.max(-2, Math.min(4, state.fontStep + delta));
+      const arabicRem = 1.7 + state.fontStep * 0.15;
+      const urduRem = 1.15 + state.fontStep * 0.1;
+      document.documentElement.style.setProperty("--arabic-scale", `${arabicRem}rem`);
+      document.documentElement.style.setProperty("--urdu-scale", `${urduRem}rem`);
+    };
+
+    window.copyCurrentListForWhatsApp = function () {
+      const list = getFilteredWords();
+      if (list.length === 0) {
+        showToast("کاپی کرنے کے لیے کوئی عبارت موجود نہیں", "ℹ️");
+        return;
+      }
+      const header =
+        state.activeTab === "revision"
+          ? `⭐ *مشترکہ دہرائی کے عربی جملے (${list.length}):*`
+          : `📖 *عربی عبارات (${list.length}):*`;
+
+      let text = `${header}\n\n`;
+      list.forEach((w, i) => {
+        text += `${i + 1}. ${w.urdu} ⬅️ *${w.arabic}* (${w.page})\n`;
+      });
+
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("فہرست کاپی ہو گئی! اب واٹس ایپ پر پیسٹ کریں", "📋");
+    };
+
+    window.openManageModal = function () {
+      const currentPage = document.getElementById("pageSelect")?.value;
+      if (currentPage && currentPage !== "ALL") {
+        document.getElementById("manualPageInput").value = currentPage;
+      }
+      document.getElementById("manageModal").classList.remove("hidden");
+    };
+
+    window.closeManageModal = function () {
+      document.getElementById("manageModal").classList.add("hidden");
+    };
+
+    let toastTimer = null;
+    window.showToast = function (msg, icon = "✅") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      document.getElementById("toastIcon").textContent = icon;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 2600);
+    };
+  </script>
+</body>
+</html>
