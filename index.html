@@ -823,6 +823,50 @@
     // =========================================================================
     // ARABIC TEXT-TO-SPEECH PRONUNCIATION
     // =========================================================================
+    // Internet Arabic voice, used when the device has no Arabic voice.
+    let internetAudioToken = 0;
+    function playInternetArabic(cleanSpeech) {
+      const token = ++internetAudioToken;
+      if (window.__arabicAudio) {
+        window.__arabicAudio.pause();
+        window.__arabicAudio = null;
+      }
+      // The service accepts short text only, so split long phrases.
+      const chunks = [];
+      let current = "";
+      for (const word of cleanSpeech.split(/\s+/)) {
+        if (current && (current + " " + word).length > 170) {
+          chunks.push(current);
+          current = word;
+        } else {
+          current = current ? current + " " + word : word;
+        }
+      }
+      if (current) chunks.push(current);
+
+      const playChunk = (index) => {
+        if (token !== internetAudioToken || index >= chunks.length) return;
+        const url =
+          "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=" +
+          encodeURIComponent(chunks[index]);
+        const audio = new Audio(url);
+        audio.playbackRate = 0.92;
+        window.__arabicAudio = audio;
+        audio.onended = () => playChunk(index + 1);
+        audio.onerror = () => {
+          if (token === internetAudioToken) {
+            showToast("آواز نہیں چل سکی، انٹرنیٹ دیکھ کر دوبارہ کوشش کریں", "⚠️");
+          }
+        };
+        audio.play().catch(() => {
+          if (token === internetAudioToken) {
+            showToast("آواز نہیں چل سکی، انٹرنیٹ دیکھ کر دوبارہ کوشش کریں", "⚠️");
+          }
+        });
+      };
+      playChunk(0);
+    }
+
     function pickArabicVoice() {
       const voices = window.speechSynthesis.getVoices() || [];
       const arabic = voices.filter((v) => /^ar([-_]|$)/i.test(v.lang || ""));
@@ -836,20 +880,20 @@
 
     window.speakArabicText = function (arabicStr) {
       if (!arabicStr) return;
-      if (!("speechSynthesis" in window)) {
-        showToast("آپ کے براؤزر میں آڈیو فیچر دستیاب نہیں", "⚠️");
-        return;
-      }
-      const synth = window.speechSynthesis;
       // Strip leading numbering like "١:" or "1."
       const cleanSpeech = String(arabicStr).replace(/^[\d\u0660-\u0669]+[\s:\-\.]+/, "").trim();
       if (!cleanSpeech) return;
+      if (!("speechSynthesis" in window)) {
+        playInternetArabic(cleanSpeech);
+        return;
+      }
+      const synth = window.speechSynthesis;
 
       const startSpeaking = () => {
         const voices = synth.getVoices() || [];
         const voice = pickArabicVoice();
-        if (voices.length && !voice) {
-          showToast("اس آلے میں عربی آواز موجود نہیں، اس لیے تلفظ نہیں سنائی دے گا", "⚠️");
+        if (!voice) {
+          playInternetArabic(cleanSpeech);
           return;
         }
         const utter = new SpeechSynthesisUtterance(cleanSpeech);
@@ -858,7 +902,7 @@
         utter.rate = 0.88;
         utter.onerror = (event) => {
           if (event.error === "interrupted" || event.error === "canceled") return;
-          showToast("آواز نہیں چل سکی، دوبارہ کوشش کریں", "⚠️");
+          playInternetArabic(cleanSpeech);
         };
         // Keep a reference so Chrome does not drop the utterance early.
         window.__currentArabicUtterance = utter;
