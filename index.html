@@ -823,19 +823,70 @@
     // =========================================================================
     // ARABIC TEXT-TO-SPEECH PRONUNCIATION
     // =========================================================================
+    function pickArabicVoice() {
+      const voices = window.speechSynthesis.getVoices() || [];
+      const arabic = voices.filter((v) => /^ar([-_]|$)/i.test(v.lang || ""));
+      return (
+        arabic.find((v) => /^ar[-_]SA/i.test(v.lang || "")) ||
+        arabic.find((v) => /google/i.test(v.name || "")) ||
+        arabic[0] ||
+        null
+      );
+    }
+
     window.speakArabicText = function (arabicStr) {
       if (!arabicStr) return;
       if (!("speechSynthesis" in window)) {
         showToast("آپ کے براؤزر میں آڈیو فیچر دستیاب نہیں", "⚠️");
         return;
       }
-      window.speechSynthesis.cancel();
+      const synth = window.speechSynthesis;
       // Strip leading numbering like "١:" or "1."
       const cleanSpeech = String(arabicStr).replace(/^[\d\u0660-\u0669]+[\s:\-\.]+/, "").trim();
-      const utter = new SpeechSynthesisUtterance(cleanSpeech);
-      utter.lang = "ar-SA";
-      utter.rate = 0.88;
-      window.speechSynthesis.speak(utter);
+      if (!cleanSpeech) return;
+
+      const startSpeaking = () => {
+        const voices = synth.getVoices() || [];
+        const voice = pickArabicVoice();
+        if (voices.length && !voice) {
+          showToast("اس آلے میں عربی آواز موجود نہیں، اس لیے تلفظ نہیں سنائی دے گا", "⚠️");
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance(cleanSpeech);
+        if (voice) utter.voice = voice;
+        utter.lang = voice ? voice.lang : "ar-SA";
+        utter.rate = 0.88;
+        utter.onerror = (event) => {
+          if (event.error === "interrupted" || event.error === "canceled") return;
+          showToast("آواز نہیں چل سکی، دوبارہ کوشش کریں", "⚠️");
+        };
+        // Keep a reference so Chrome does not drop the utterance early.
+        window.__currentArabicUtterance = utter;
+        synth.resume();
+        synth.speak(utter);
+      };
+
+      // Voices often load late in Chrome; wait briefly for the list once.
+      if (!(synth.getVoices() || []).length) {
+        let started = false;
+        const begin = () => {
+          if (started) return;
+          started = true;
+          startSpeaking();
+        };
+        synth.addEventListener("voiceschanged", begin, { once: true });
+        setTimeout(begin, 700);
+        return;
+      }
+
+      // Cancelling and speaking in the same instant can silently drop the
+      // new utterance in Chrome, so leave a short gap after cancelling.
+      if (synth.speaking || synth.pending) {
+        synth.cancel();
+        setTimeout(startSpeaking, 80);
+      } else {
+        startSpeaking();
+      }
     };
 
     window.speakCurrentQuizArabic = function () {
