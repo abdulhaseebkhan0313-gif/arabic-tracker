@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>عربی دہرائی ٹریکر — Arabic Tracker</title>
-  <!-- speed-fix 2026-12-21: batched card rendering, in-place mark updates -->
+  <!-- speed-fix 2026-12-21 v2: batched card rendering (scroll-gated), in-place mark updates -->
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Crisp Vocalized Arabic (Amiri & Scheherazade New) & Nastaliq Urdu -->
@@ -1317,17 +1317,44 @@
     }
 
     let loadMoreObserver = null;
+    // Auto-load is gated on a real user scroll: the sentinel being visible
+    // on its own (tall viewport, restored scroll position, page extraction)
+    // must never chain-load every batch. One batch per scroll movement,
+    // and only once the sentinel is actually near the viewport bottom.
+    let lastAutoAppendScrollY = -Infinity;
+    let autoAppendRafPending = false;
+    function maybeAutoAppend() {
+      const sentinel = document.getElementById("loadMoreSentinel");
+      if (!sentinel) return;
+      const y = window.scrollY || 0;
+      if (y <= 40) return;
+      if (Math.abs(y - lastAutoAppendScrollY) <= 40) return;
+      const rect = sentinel.getBoundingClientRect();
+      if (rect.top > window.innerHeight + 300) return;
+      lastAutoAppendScrollY = y;
+      appendMoreCards();
+    }
+    window.addEventListener("scroll", () => {
+      if (autoAppendRafPending) return;
+      autoAppendRafPending = true;
+      requestAnimationFrame(() => {
+        autoAppendRafPending = false;
+        maybeAutoAppend();
+      });
+    }, { passive: true });
+
     function observeSentinel() {
       if (loadMoreObserver) loadMoreObserver.disconnect();
       const sentinel = document.getElementById("loadMoreSentinel");
       if (!sentinel || typeof IntersectionObserver === "undefined") return;
       loadMoreObserver = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) appendMoreCards();
-      }, { rootMargin: "600px" });
+        if (entries.some((e) => e.isIntersecting)) maybeAutoAppend();
+      }, { rootMargin: "300px" });
       loadMoreObserver.observe(sentinel);
     }
 
     function appendMoreCards() {
+      if (loadMoreObserver) loadMoreObserver.disconnect();
       const filtered = state.lastFiltered || [];
       if (state.visibleCount >= filtered.length) return;
       const grid = document.getElementById("cardsGrid");
