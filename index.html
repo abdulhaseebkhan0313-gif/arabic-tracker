@@ -8,6 +8,7 @@
   <!-- day-layout 2026-12-21: BOOK_4/BOOK_5 single-column day-grouped cards -->
   <!-- nasafiyya-daycard 2026-12-21: BOOK_4 one card per day (display grouping, data untouched) -->
   <!-- tahawiyya-daycard 2026-12-21: BOOK_5 one card per day + intro/closing cards (display grouping, data untouched) -->
+  <!-- badali-paircard 2026-12-21: BOOK_3 two verses per card, single column (display grouping, data untouched) -->
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Crisp Vocalized Arabic (Amiri & Scheherazade New) & Nastaliq Urdu -->
@@ -1043,6 +1044,38 @@
         return String(a.id).localeCompare(String(b.id));
       });
 
+      // Bad' al-Amali (BOOK_3): two verses per card, single column.
+      // Display-level pairing only: stored verses, text and ids are
+      // untouched; each pair becomes one synthetic card whose id
+      // (b3_pair_NN) carries the pair's mark/learned state.
+      if (state.selectedBook === "BOOK_3") {
+        const toUrduDigits = (n) => String(n).replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+        const pairs = [];
+        for (let i = 0; i < arr.length; i += 2) pairs.push(arr.slice(i, i + 2));
+        arr = pairs.map((entries, idx) => {
+          const pages = [...new Set(entries.map((e) => e.page))];
+          const arabic = entries.map((e) => e.arabic).join("\n");
+          const first = entries[0].urdu || "", lastL = entries[entries.length - 1].urdu || "";
+          const urdu = first === lastL ? first : `${first} تا ${lastL.replace(/^شعر\s*/, "")}`;
+          return {
+            id: "b3_pair_" + String(idx + 1).padStart(2, "0"),
+            book: state.selectedBook,
+            page: pages[0],
+            _pages: pages,
+            title: entries[0].title,
+            _bandAr: "",
+            urdu,
+            arabic,
+            order: idx + 1,
+            _dayEntries: entries.map((e) => ({ label: e.urdu || "", arabic: e.arabic, page: e.page })),
+            _normArabic: normalizeArabic(arabic),
+            _normTitle: normalizeArabic(entries[0].title),
+            _urduLower: (urdu + " " + entries.map((e) => e.urdu).join(" ")).toLowerCase(),
+            _pageLower: pages.join(" ").toLowerCase()
+          };
+        });
+      }
+
       // Day-divided books (BOOK_4 Nasafiyya, BOOK_5 Tahawiyya): one card
       // per day. Display-level grouping only: stored entries, their text
       // and ids are untouched; each day becomes one synthetic card whose
@@ -1168,9 +1201,11 @@
         ? `${pageGroups.length} صفحات | ${totalCount} دن`
         : state.selectedBook === "BOOK_5"
           ? `${pageGroups.length} صفحات | ${totalCount} کارڈ (۴۰ دن + مقدمہ/اختتام)`
-          : `${pageGroups.length} صفحات | ${totalCount} الفاظ`;
+          : state.selectedBook === "BOOK_3"
+            ? `${pageGroups.length} صفحات | ${totalCount} کارڈ (۶۸ اشعار، ہر کارڈ میں ۲ شعر)`
+            : `${pageGroups.length} صفحات | ${totalCount} الفاظ`;
       document.getElementById("allTabLabel").textContent = state.selectedBook === "BOOK_4" ? "📖 تمام دن"
-        : state.selectedBook === "BOOK_5" ? "📖 تمام کارڈ" : "📖 تمام عبارات";
+        : (state.selectedBook === "BOOK_5" || state.selectedBook === "BOOK_3") ? "📖 تمام کارڈ" : "📖 تمام عبارات";
       document.getElementById("modalSelectedBookLabel").innerHTML = `<span lang="ur">منتخب کتاب:</span> <span lang="ar" class="chapter-badge">${escapeHtml(BOOKS_CATALOG[state.selectedBook])}</span>`;
 
       const emptyBox = document.getElementById("emptyDatabaseState");
@@ -1339,7 +1374,9 @@
         ? `کل دن: ${filtered.length} | نشان زدہ دن: ${markedInFilter} | یاد شدہ دن: ${masteredInFilter}`
         : state.selectedBook === "BOOK_5"
           ? `کل کارڈ: ${filtered.length} (۴۰ دن + مقدمہ/اختتام) | نشان زدہ کارڈ: ${markedInFilter} | یاد شدہ کارڈ: ${masteredInFilter}`
-          : `کل عبارات: ${filtered.length} | نشان زدہ: ${markedInFilter} | یاد شدہ: ${masteredInFilter}`;
+          : state.selectedBook === "BOOK_3"
+            ? `کل کارڈ: ${filtered.length} (۶۸ اشعار، ہر کارڈ میں ۲ شعر) | نشان زدہ کارڈ: ${markedInFilter} | یاد شدہ کارڈ: ${masteredInFilter}`
+            : `کل عبارات: ${filtered.length} | نشان زدہ: ${markedInFilter} | یاد شدہ: ${masteredInFilter}`;
     }
 
 
@@ -1347,7 +1384,7 @@
     // Display-only regrouping: entries, ids, order and marks are untouched.
     // One column in book order with a full-width day heading band; each
     // entry stays its own card so marking/search/quiz keep working.
-    const DAY_BOOKS = ["BOOK_4", "BOOK_5"];
+    const DAY_BOOKS = ["BOOK_3", "BOOK_4", "BOOK_5"]; // single-column grouped-card books
     function isDayBook(book) { return DAY_BOOKS.includes(book || state.selectedBook); }
     function urduDigits(n) { return String(n).replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]); }
     function dayGroupKey(w) {
