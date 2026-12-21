@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>عربی دہرائی ٹریکر — Arabic Tracker</title>
   <!-- speed-fix 2026-12-21 v2: batched card rendering (scroll-gated), in-place mark updates -->
+  <!-- day-layout 2026-12-21: BOOK_4/BOOK_5 single-column day-grouped cards -->
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Crisp Vocalized Arabic (Amiri & Scheherazade New) & Nastaliq Urdu -->
@@ -153,6 +154,13 @@
       content-visibility: auto;
       contain-intrinsic-size: auto 120px;
     }
+
+
+    /* Day-divided books (Nasafiyya/Tahawiyya): one column, day bands */
+    .day-band { line-height: 2.2; }
+    .day-band .day-band-ar { line-height: 2.1; }
+    .day-entry .arabic-text { line-height: 2.2; }
+    .day-entry button { line-height: 2; min-height: 44px; }
 
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
@@ -1251,6 +1259,104 @@
         `کل عبارات: ${filtered.length} | نشان زدہ: ${markedInFilter} | یاد شدہ: ${masteredInFilter}`;
     }
 
+
+    // ---- Day-divided books (BOOK_4 Nasafiyya, BOOK_5 Tahawiyya) ----
+    // Display-only regrouping: entries, ids, order and marks are untouched.
+    // One column in book order with a full-width day heading band; each
+    // entry stays its own card so marking/search/quiz keep working.
+    const DAY_BOOKS = ["BOOK_4", "BOOK_5"];
+    function isDayBook(book) { return DAY_BOOKS.includes(book || state.selectedBook); }
+    function urduDigits(n) { return String(n).replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]); }
+    function dayGroupKey(w) {
+      if (w.book === "BOOK_5" && /^مقدمہ/.test(w.urdu || "")) return "intro";
+      if (w.book === "BOOK_5" && (w.urdu || "").trim() === "اختتام") return "closing";
+      return w.title || "";
+    }
+    // Full-book group info (count + label range), derived from existing fields.
+    let dayGroupInfoCache = { book: null, map: null };
+    function dayGroupInfo() {
+      if (dayGroupInfoCache.book === state.selectedBook && dayGroupInfoCache.len === state.wordsList.length && dayGroupInfoCache.map) return dayGroupInfoCache.map;
+      const map = new Map();
+      for (const w of state.wordsList) {
+        const k = dayGroupKey(w);
+        if (!map.has(k)) map.set(k, { key: k, title: w.title || "", first: w, last: w, count: 0 });
+        const g = map.get(k);
+        g.last = w; g.count += 1;
+      }
+      dayGroupInfoCache = { book: state.selectedBook, len: state.wordsList.length, map };
+      return map;
+    }
+    function dayEntryLabel(w) {
+      // BOOK_4 urdu label is "دن ۱ — عبارت ۱": card shows only "عبارت ۱".
+      if (w.book === "BOOK_4") return (w.urdu || "").split("—").pop().trim() || w.urdu;
+      return w.urdu || "";
+    }
+    function dayHeadingHtml(w) {
+      const g = dayGroupInfo().get(dayGroupKey(w)) || { title: w.title || "", first: w, last: w, count: 1 };
+      let arTitle = g.title, urLabel = "";
+      if (dayGroupKey(w) === "intro") {
+        urLabel = `مقدمہ — ${urduDigits(g.count)} عبارتیں`;
+      } else if (dayGroupKey(w) === "closing") {
+        arTitle = ""; urLabel = "اختتام";
+      } else if (w.book === "BOOK_4") {
+        const day = ((g.first.urdu || "").match(/^دن\s*(\S+)/) || [])[1] || "";
+        urLabel = `دن ${day} — ${urduDigits(g.count)} عبارتیں`;
+      } else {
+        const dayAr = (g.title.match(/الْيَوْمُ\s*([٠-٩]+)/) || [])[1] || "";
+        const dayUr = dayAr.replace(/[٠-٩]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]);
+        const first = dayEntryLabel(g.first), last = dayEntryLabel(g.last);
+        urLabel = `دن ${dayUr} — ${first === last ? first : `${first} تا ${last.replace(/^نکتہ\s*/, "")}`}`;
+      }
+      return `
+          <div class="day-band col-span-full rounded-2xl bg-emerald-700 text-white px-4 py-2 shadow-sm flex flex-wrap items-center justify-between gap-x-4 gap-y-0" data-day-band="${escapeHtml(dayGroupKey(w))}">
+            ${arTitle ? `<span lang="ar" dir="rtl" class="day-band-ar chapter-badge text-xl font-bold">${escapeHtml(arTitle)}</span>` : ""}
+            <span lang="ur" dir="rtl" class="urdu-text font-bold text-amber-100">${escapeHtml(urLabel)}</span>
+          </div>`;
+    }
+    // Build cards HTML with day bands. prevEntry is the entry just before
+    // this slice in the filtered list, so a batch boundary inside a day
+    // does not repeat that day's heading.
+    function cardsHtml(entries, prevEntry) {
+      if (!isDayBook()) return entries.map(cardHtml).join("");
+      let html = "", prevKey = prevEntry ? dayGroupKey(prevEntry) : null;
+      for (const w of entries) {
+        const k = dayGroupKey(w);
+        if (k !== prevKey) { html += dayHeadingHtml(w); prevKey = k; }
+        html += cardHtml(w);
+      }
+      return html;
+    }
+    function dayCardHtml(w, isMarked, isMastered, cardClasses) {
+      const markBtn = isMarked
+        ? `<button type="button" data-action="mark" class="inline-flex items-center gap-1 px-4 py-1 rounded-full text-sm font-bold bg-amber-500 text-white shadow-2xs hover:bg-amber-600 transition">⭐ نشان زدہ</button>`
+        : `<button type="button" data-action="mark" class="inline-flex items-center gap-1 px-4 py-1 rounded-full text-sm font-medium bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition">☆ نشان لگائیں</button>`;
+      const masteredBtn = isMastered
+        ? `<button type="button" data-action="mastered" class="inline-flex items-center gap-1 px-4 py-1 rounded-full text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition">✅ یاد شدہ</button>`
+        : `<button type="button" data-action="mastered" class="inline-flex items-center gap-1 px-4 py-1 rounded-full text-sm font-medium bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition">✓ یاد ہو گیا</button>`;
+      const speakBtn = `<button type="button" data-action="speak" class="inline-flex items-center gap-1 px-4 py-1 rounded-full text-sm font-bold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition" title="عربی تلفظ سنیں">🔊 آواز</button>`;
+      const revealBtn = (state.blurUrdu || state.blurArabic)
+        ? `<button type="button" data-action="reveal" class="px-4 py-1 rounded-full text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">👁️ دکھائیں</button>`
+        : "";
+      return `
+            <div
+              data-id="${escapeHtml(w.id)}" data-marked="${isMarked ? 1 : 0}" data-mastered="${isMastered ? 1 : 0}"
+              class="word-card day-entry group cursor-pointer select-none rounded-2xl border px-4 py-3 shadow-2xs transition-all active:scale-[0.99] ${cardClasses}"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span lang="ur" dir="rtl" class="urdu-text font-bold text-emerald-900 ${state.blurUrdu ? "text-blurred" : ""}">${escapeHtml(dayEntryLabel(w))}</span>
+                <span lang="ur" dir="rtl" class="text-xs font-bold text-emerald-900 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">${escapeHtml(w.page)}</span>
+              </div>
+              <div lang="ar" dir="rtl" class="arabic-text font-bold text-emerald-950 text-right break-words ${state.blurArabic ? "text-blurred" : ""}">${escapeHtml(w.arabic)}</div>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                ${markBtn}
+                ${masteredBtn}
+                ${speakBtn}
+                ${revealBtn}
+              </div>
+            </div>
+          `;
+    }
+
     function cardHtml(w) {
       const isMarked = Boolean(state.revisionMap[w.id]);
       const isMastered = Boolean(state.masteredMap[w.id]);
@@ -1260,6 +1366,8 @@
         : isMastered
           ? "bg-emerald-50/70 border-emerald-300"
           : "bg-white border-slate-200 hover:border-emerald-400";
+
+      if (isDayBook(w.book)) return dayCardHtml(w, isMarked, isMastered, cardClasses);
 
       const starBadge = isMarked
         ? `<button type="button" data-action="mark" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-white shadow-2xs hover:bg-amber-600 transition">⭐ نشان زدہ</button>`
@@ -1363,7 +1471,7 @@
       const sentinel = document.getElementById("loadMoreSentinel");
       if (sentinel) sentinel.remove();
       grid.insertAdjacentHTML("beforeend",
-        filtered.slice(from, state.visibleCount).map(cardHtml).join("") +
+        cardsHtml(filtered.slice(from, state.visibleCount), from > 0 ? filtered[from - 1] : null) +
         (state.visibleCount < filtered.length ? loadMoreHtml(filtered.length - state.visibleCount) : ""));
       observeSentinel();
     }
@@ -1431,8 +1539,11 @@
       }
       if (state.visibleCount < CARD_BATCH) state.visibleCount = CARD_BATCH;
 
+      grid.className = isDayBook()
+        ? "grid grid-cols-1 gap-2.5"
+        : "grid grid-cols-1 md:grid-cols-2 gap-2.5";
       const visible = filtered.slice(0, state.visibleCount);
-      grid.innerHTML = visible.map(cardHtml).join("") +
+      grid.innerHTML = cardsHtml(visible, null) +
         (visible.length < filtered.length ? loadMoreHtml(filtered.length - visible.length) : "");
       observeSentinel();
     };
