@@ -181,6 +181,9 @@
               >
                 <option value="BOOK_1" lang="ar" dir="rtl" class="bg-emerald-950 text-amber-200">أَهُمُّ الْحِوَارَاتِ وَالْعِبَارَاتِ فِي اللُّغَةِ الْعَرَبِيَّةِ</option>
                 <option value="BOOK_2" lang="ar" dir="rtl" class="bg-emerald-950 text-amber-200">اَلْكِتَابُ الثَّانِي — دوسری کتاب</option>
+                <option value="BOOK_3" lang="ar" dir="rtl" class="bg-emerald-950 text-amber-200">قَصِيدَةُ بَدْءِ الْأَمَالِي</option>
+                <option value="BOOK_4" lang="ar" dir="rtl" class="bg-emerald-950 text-amber-200">مَتْنُ الْعَقَائِدِ النَّسَفِيَّةِ</option>
+                <option value="BOOK_5" lang="ar" dir="rtl" class="bg-emerald-950 text-amber-200">الْعَقِيدَةُ الطَّحَاوِيَّةُ</option>
               </select>
             </div>
 
@@ -725,7 +728,10 @@
 
     const BOOKS_CATALOG = {
       BOOK_1: "أَهُمُّ الْحِوَارَاتِ وَالْعِبَارَاتِ فِي اللُّغَةِ الْعَرَبِيَّةِ",
-      BOOK_2: "اَلْكِتَابُ الثَّانِي — دوسری کتاب"
+      BOOK_2: "اَلْكِتَابُ الثَّانِي — دوسری کتاب",
+      BOOK_3: "قَصِيدَةُ بَدْءِ الْأَمَالِي",
+      BOOK_4: "مَتْنُ الْعَقَائِدِ النَّسَفِيَّةِ",
+      BOOK_5: "الْعَقِيدَةُ الطَّحَاوِيَّةُ"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -774,8 +780,9 @@
     // =========================================================================
     function resolveItemBook(item) {
       if (!item || !item.book) return "BOOK_1"; // Backward compatibility for all 3588 existing entries
-      if (item.book === "BOOK_2" || item.book === BOOKS_CATALOG.BOOK_2) return "BOOK_2";
-      return "BOOK_1";
+      if (BOOKS_CATALOG[item.book]) return item.book;
+      const byTitle = Object.keys(BOOKS_CATALOG).find((k) => BOOKS_CATALOG[k] === item.book);
+      return byTitle || "BOOK_1";
     }
 
     function extractPageNum(pageStr) {
@@ -1286,7 +1293,7 @@
               </div>
 
               <!-- Left Side: Vocalized Arabic Phrase -->
-              <div class="text-left shrink-0 max-w-[54%]">
+              <div class="text-left shrink-0 ${["BOOK_3","BOOK_4","BOOK_5"].includes(w.book) ? "max-w-[80%]" : "max-w-[54%]"}">
                 <div
                   lang="ar" dir="rtl"
                   class="arabic-text font-bold text-emerald-950 ${state.blurArabic ? "text-blurred" : ""}"
@@ -1386,7 +1393,7 @@
             if (!urdu || !arabic) return;
 
             const targetBook = raw.book ? resolveItemBook(raw) : state.selectedBook;
-            const prefix = targetBook === "BOOK_2" ? "b2_" : "";
+            const prefix = { BOOK_2: "b2_", BOOK_3: "b3_", BOOK_4: "b4_", BOOK_5: "b5_" }[targetBook] || "";
             const rawId = raw.id ? `${prefix}${raw.id}` : `${prefix}p${extractPageNum(page)}_${Date.now()}_${idx}`;
             const safeId = sanitizeFirebaseKey(rawId, `${prefix}w_${Date.now()}_${idx}`);
 
@@ -1518,7 +1525,7 @@
 
       const pageNum = extractPageNum(page);
       const countOnPage = state.wordsList.filter((w) => w.page === page).length + 1;
-      const prefix = state.selectedBook === "BOOK_2" ? "b2_" : "";
+      const prefix = { BOOK_2: "b2_", BOOK_3: "b3_", BOOK_4: "b4_", BOOK_5: "b5_" }[state.selectedBook] || "";
       const newId = sanitizeFirebaseKey(
         `${prefix}p${pageNum}_${countOnPage}_${Date.now().toString().slice(-4)}`,
         `${prefix}w_${Date.now()}`
