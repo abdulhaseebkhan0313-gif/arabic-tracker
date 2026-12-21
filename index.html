@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>عربی دہرائی ٹریکر — Arabic Tracker</title>
+  <!-- speed-fix 2026-12-21: batched card rendering, in-place mark updates -->
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Crisp Vocalized Arabic (Amiri & Scheherazade New) & Nastaliq Urdu -->
@@ -145,6 +146,12 @@
       background-color: #0f172a !important;
       color: #f8fafc !important;
       border-color: #334155 !important;
+    }
+
+    /* Speed: browser skips layout/paint for off-screen cards */
+    .word-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 120px;
     }
 
     /* Custom Scrollbar */
@@ -366,7 +373,7 @@
             <input
               type="text"
               id="searchInput"
-              oninput="renderCards()"
+              oninput="debouncedRenderCards()"
               placeholder="مثلاً: دروازہ یا اغلق یا الباب..."
               class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
             />
@@ -762,8 +769,14 @@
       mcqQuestions: [],
       mcqIndex: 0,
       mcqScore: 0,
-      mcqAnswered: false
+      mcqAnswered: false,
+      visibleCount: 120,
+      lastFilterKey: "",
+      lastFiltered: [],
+      wordsById: new Map(),
+      dropdownSig: ""
     };
+    const CARD_BATCH = 120;
 
     if (state.darkMode) {
       document.body.classList.add("dark-mode");
@@ -984,13 +997,13 @@
     onValue(revisionMapRef, (snapshot) => {
       const val = snapshot.val();
       state.revisionMap = val && typeof val === "object" ? val : {};
-      refreshUI();
+      handleMarksChanged();
     });
 
     onValue(masteredMapRef, (snapshot) => {
       const val = snapshot.val();
       state.masteredMap = val && typeof val === "object" ? val : {};
-      refreshUI();
+      handleMarksChanged();
     });
 
     function rebuildSortedWordsList() {
@@ -1002,7 +1015,11 @@
           title: item.title || "",
           urdu: item.urdu || "",
           arabic: item.arabic || "",
-          order: typeof item.order === "number" ? item.order : extractItemSeq({ id: item.id || key })
+          order: typeof item.order === "number" ? item.order : extractItemSeq({ id: item.id || key }),
+          _normArabic: normalizeArabic(item.arabic || ""),
+          _normTitle: normalizeArabic(item.title || ""),
+          _urduLower: (item.urdu || "").toLowerCase(),
+          _pageLower: (item.page || "دیگر").toLowerCase()
         }))
         .filter((w) => w.urdu && w.arabic && w.book === state.selectedBook);
 
@@ -1015,6 +1032,7 @@
       });
 
       state.wordsList = arr;
+      state.wordsById = new Map(arr.map((w) => [w.id, w]));
     }
 
     // =========================================================================
@@ -1080,8 +1098,15 @@
       emptyBox.classList.add("hidden");
       activeBox.classList.remove("hidden");
 
-      populatePageDropdownAndPills(pageGroups);
-      populateTopicDropdown();
+      const dropdownSig = [state.selectedBook, totalCount, state.selectedPage,
+        pageGroups.map((g) => g.page + ":" + g.count).join("|")].join("~");
+      if (dropdownSig !== state.dropdownSig) {
+        state.dropdownSig = dropdownSig;
+        populatePageDropdownAndPills(pageGroups);
+        populateTopicDropdown();
+      } else {
+        updatePillActive();
+      }
       renderCards();
 
       if (state.quizActive) {
@@ -1111,6 +1136,7 @@
       let pillsHtml = `
         <button
           type="button"
+          data-page="ALL"
           onclick="selectPageFromPill('ALL')"
           class="shrink-0 px-3 py-1 rounded-full text-xs font-bold border transition ${
             allActive
@@ -1125,6 +1151,7 @@
         pillsHtml += `
           <button
             type="button"
+            data-page="${escapeHtml(g.page)}"
             onclick="selectPageFromPill('${escapeHtml(g.page)}')"
             class="shrink-0 px-3 py-1 rounded-full text-xs font-bold border transition ${
               isActive
@@ -1185,95 +1212,72 @@
           return false;
         }
         if (normQuery) {
-          const matchUrdu = w.urdu.toLowerCase().includes(rawQuery.toLowerCase());
-          const matchArabic = normalizeArabic(w.arabic).includes(normQuery);
-          const matchPage = w.page.toLowerCase().includes(rawQuery.toLowerCase());
-          const matchTitle = normalizeArabic(w.title).includes(normQuery);
-          return matchUrdu || matchArabic || matchPage || matchTitle;
+          const q = rawQuery.toLowerCase();
+          return (w._urduLower || w.urdu.toLowerCase()).includes(q)
+            || (w._normArabic || normalizeArabic(w.arabic)).includes(normQuery)
+            || (w._pageLower || w.page.toLowerCase()).includes(q)
+            || (w._normTitle || normalizeArabic(w.title)).includes(normQuery);
         }
         return true;
       });
     }
 
     // =========================================================================
-    // RENDER CARDS, BOOKMARK & MASTERED TOGGLES
+    // RENDER CARDS (batched for speed), BOOKMARK & MASTERED TOGGLES
+    // Only CARD_BATCH cards are put in the DOM at a time; more load as the
+    // user scrolls. Marking a card updates that one card in place instead
+    // of rebuilding the whole grid.
     // =========================================================================
-    window.renderCards = function () {
-      if (state.wordsList.length === 0) return;
+    function updatePillActive() {
+      document.querySelectorAll("#pagePillsBar button[data-page]").forEach((btn) => {
+        const isActive = btn.dataset.page === state.selectedPage;
+        btn.className = "shrink-0 px-3 py-1 rounded-full text-xs font-bold border transition " + (isActive
+          ? "bg-emerald-700 text-white border-emerald-700"
+          : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100");
+      });
+    }
 
-      const grid = document.getElementById("cardsGrid");
-      const filtered = getFilteredWords();
-
-      const headingEl = document.getElementById("viewHeadingText");
-      const counterEl = document.getElementById("viewCounterText");
-      const selPage = document.getElementById("pageSelect").value;
-
-      if (state.activeTab === "revision") {
-        headingEl.innerHTML = selPage === "ALL"
-          ? `<span lang="ur">⭐ مشترکہ نشان زدہ دہرائی (تمام صفحات)</span>`
-          : `<span lang="ur">⭐ مشترکہ نشان زدہ دہرائی — ${escapeHtml(selPage)}</span>`;
-      } else if (state.activeTab === "mastered") {
-        headingEl.innerHTML = selPage === "ALL"
-          ? `<span lang="ur">✅ پکی یاد شدہ عبارات (تمام صفحات)</span>`
-          : `<span lang="ur">✅ پکی یاد شدہ عبارات — ${escapeHtml(selPage)}</span>`;
-      } else {
-        const firstTitle = filtered[0]?.title;
-        headingEl.innerHTML = selPage === "ALL"
-          ? `📖 <span lang="ar" dir="rtl" class="chapter-badge text-base">${escapeHtml(BOOKS_CATALOG[state.selectedBook])}</span>`
-          : firstTitle
-            ? `📖 <span lang="ur">${escapeHtml(selPage)}</span> — <span lang="ar" dir="rtl" class="chapter-badge text-base">${escapeHtml(firstTitle)}</span>`
-            : `📖 <span lang="ur">${escapeHtml(selPage)}</span>`;
-      }
-
+    function updateCounters() {
+      const totalCount = state.wordsList.length;
+      const markedCount = state.wordsList.filter((w) => Boolean(state.revisionMap[w.id])).length;
+      const masteredCount = state.wordsList.filter((w) => Boolean(state.masteredMap[w.id])).length;
+      document.getElementById("allCountBadge").textContent = totalCount;
+      document.getElementById("markedCountBadge").textContent = markedCount;
+      document.getElementById("masteredCountBadge").textContent = masteredCount;
+      const filtered = state.lastFiltered || [];
       const markedInFilter = filtered.filter((w) => Boolean(state.revisionMap[w.id])).length;
       const masteredInFilter = filtered.filter((w) => Boolean(state.masteredMap[w.id])).length;
-      counterEl.textContent = `کل عبارات: ${filtered.length} | نشان زدہ: ${markedInFilter} | یاد شدہ: ${masteredInFilter}`;
+      document.getElementById("viewCounterText").textContent =
+        `کل عبارات: ${filtered.length} | نشان زدہ: ${markedInFilter} | یاد شدہ: ${masteredInFilter}`;
+    }
 
-      if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-2">
-            <div class="text-3xl">${state.activeTab === "revision" ? "🌟" : state.activeTab === "mastered" ? "🎓" : "🔍"}</div>
-            <p class="text-sm font-bold text-slate-700">
-              ${
-                state.activeTab === "revision"
-                  ? "اس فلٹر میں ابھی کوئی عبارت نشان زدہ نہیں ہے۔ کسی بھی کارڈ پر کلک کر کے مشترکہ نشان لگائیں۔"
-                  : state.activeTab === "mastered"
-                    ? "ابھی کسی عبارت پر 'یاد ہو گیا' کا نشان نہیں لگایا گیا۔"
-                    : "آپ کی تلاش یا فلٹر کے مطابق کوئی عبارت نہیں ملی۔"
-              }
-            </p>
-          </div>`;
-        return;
-      }
+    function cardHtml(w) {
+      const isMarked = Boolean(state.revisionMap[w.id]);
+      const isMastered = Boolean(state.masteredMap[w.id]);
 
-      grid.innerHTML = filtered
-        .map((w) => {
-          const isMarked = Boolean(state.revisionMap[w.id]);
-          const isMastered = Boolean(state.masteredMap[w.id]);
+      const cardClasses = isMarked
+        ? "bg-amber-100/90 border-amber-400 ring-2 ring-amber-300/70"
+        : isMastered
+          ? "bg-emerald-50/70 border-emerald-300"
+          : "bg-white border-slate-200 hover:border-emerald-400";
 
-          const cardClasses = isMarked
-            ? "bg-amber-100/90 border-amber-400 ring-2 ring-amber-300/70"
-            : isMastered
-              ? "bg-emerald-50/70 border-emerald-300"
-              : "bg-white border-slate-200 hover:border-emerald-400";
+      const starBadge = isMarked
+        ? `<button type="button" data-action="mark" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-white shadow-2xs hover:bg-amber-600 transition">⭐ نشان زدہ</button>`
+        : `<button type="button" data-action="mark" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 transition">☆ نشان لگائیں</button>`;
 
-          const starBadge = isMarked
-            ? `<button type="button" onclick="event.stopPropagation(); toggleRevisionBookmark('${escapeHtml(w.id)}')" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-white shadow-2xs hover:bg-amber-600 transition">⭐ نشان زدہ</button>`
-            : `<button type="button" onclick="event.stopPropagation(); toggleRevisionBookmark('${escapeHtml(w.id)}')" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 transition">☆ نشان لگائیں</button>`;
+      const masteredBadge = isMastered
+        ? `<button type="button" data-action="mastered" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition">✅ یاد شدہ</button>`
+        : `<button type="button" data-action="mastered" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 transition">✓ یاد ہو گیا</button>`;
 
-          const masteredBadge = isMastered
-            ? `<button type="button" onclick="event.stopPropagation(); toggleMasteredStatus('${escapeHtml(w.id)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition">✅ یاد شدہ</button>`
-            : `<button type="button" onclick="event.stopPropagation(); toggleMasteredStatus('${escapeHtml(w.id)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 transition">✓ یاد ہو گیا</button>`;
+      const speakBtn = `<button type="button" data-action="speak" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition" title="عربی تلفظ سنیں">🔊</button>`;
 
-          const speakBtn = `<button type="button" onclick="event.stopPropagation(); speakArabicText('${escapeHtml(w.arabic)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition" title="عربی تلفظ سنیں">🔊</button>`;
+      const revealBtn = (state.blurUrdu || state.blurArabic)
+        ? `<button type="button" data-action="reveal" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">👁️ دکھائیں</button>`
+        : "";
 
-          const revealBtn = (state.blurUrdu || state.blurArabic)
-            ? `<button type="button" onclick="event.stopPropagation(); this.closest('.word-card').classList.toggle('revealed-temporarily')" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">👁️ دکھائیں</button>`
-            : "";
-
-          return `
+      return `
             <div
-              onclick="toggleRevisionBookmark('${escapeHtml(w.id)}')"
+              data-id="${escapeHtml(w.id)}" data-marked="${isMarked ? 1 : 0}" data-mastered="${isMastered ? 1 : 0}"
               class="word-card group cursor-pointer select-none rounded-2xl border p-3.5 shadow-2xs transition-all active:scale-[0.99] flex items-center justify-between gap-3 ${cardClasses}"
             >
               <!-- Right Side: Urdu Meaning & Badges -->
@@ -1303,48 +1307,215 @@
               </div>
             </div>
           `;
-        })
-        .join("");
+    }
+
+    function loadMoreHtml(remaining) {
+      return `
+          <div id="loadMoreSentinel" class="col-span-full text-center py-4">
+            <button type="button" onclick="showMoreCards()" class="px-5 py-2 rounded-full text-sm font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition">مزید عبارات دکھائیں (باقی ${remaining})</button>
+          </div>`;
+    }
+
+    let loadMoreObserver = null;
+    function observeSentinel() {
+      if (loadMoreObserver) loadMoreObserver.disconnect();
+      const sentinel = document.getElementById("loadMoreSentinel");
+      if (!sentinel || typeof IntersectionObserver === "undefined") return;
+      loadMoreObserver = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) appendMoreCards();
+      }, { rootMargin: "600px" });
+      loadMoreObserver.observe(sentinel);
+    }
+
+    function appendMoreCards() {
+      const filtered = state.lastFiltered || [];
+      if (state.visibleCount >= filtered.length) return;
+      const grid = document.getElementById("cardsGrid");
+      const from = state.visibleCount;
+      state.visibleCount = Math.min(from + CARD_BATCH, filtered.length);
+      const sentinel = document.getElementById("loadMoreSentinel");
+      if (sentinel) sentinel.remove();
+      grid.insertAdjacentHTML("beforeend",
+        filtered.slice(from, state.visibleCount).map(cardHtml).join("") +
+        (state.visibleCount < filtered.length ? loadMoreHtml(filtered.length - state.visibleCount) : ""));
+      observeSentinel();
+    }
+    window.showMoreCards = appendMoreCards;
+
+    let searchDebounceTimer = null;
+    window.debouncedRenderCards = function () {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => renderCards(), 180);
     };
 
-    window.toggleRevisionBookmark = async function (wordId) {
-      if (!wordId) return;
-      const currentlyMarked = Boolean(state.revisionMap[wordId]);
-      const nextVal = currentlyMarked ? null : true;
-      const wordObj = state.wordsMap[wordId];
+    window.renderCards = function () {
+      if (state.wordsList.length === 0) return;
 
-      try {
-        await update(revisionMapRef, { [wordId]: nextVal });
-        showToast(
-          nextVal
-            ? `⭐ "${wordObj?.urdu || "عبارت"}" مشترکہ دہرائی میں شامل ہو گئی`
-            : `✓ "${wordObj?.urdu || "عبارت"}" سے نشان ہٹا دیا گیا`,
-          nextVal ? "⭐" : "✓"
-        );
-      } catch (err) {
-        console.error("Failed to toggle revision bookmark:", err);
-        showToast("نشان محفوظ کرنے میں خرابی پیش آئی", "⚠️");
+      const grid = document.getElementById("cardsGrid");
+      const filtered = getFilteredWords();
+      state.lastFiltered = filtered;
+
+      const headingEl = document.getElementById("viewHeadingText");
+      const selPage = document.getElementById("pageSelect").value;
+
+      if (state.activeTab === "revision") {
+        headingEl.innerHTML = selPage === "ALL"
+          ? `<span lang="ur">⭐ مشترکہ نشان زدہ دہرائی (تمام صفحات)</span>`
+          : `<span lang="ur">⭐ مشترکہ نشان زدہ دہرائی — ${escapeHtml(selPage)}</span>`;
+      } else if (state.activeTab === "mastered") {
+        headingEl.innerHTML = selPage === "ALL"
+          ? `<span lang="ur">✅ پکی یاد شدہ عبارات (تمام صفحات)</span>`
+          : `<span lang="ur">✅ پکی یاد شدہ عبارات — ${escapeHtml(selPage)}</span>`;
+      } else {
+        const firstTitle = filtered[0]?.title;
+        headingEl.innerHTML = selPage === "ALL"
+          ? `📖 <span lang="ar" dir="rtl" class="chapter-badge text-base">${escapeHtml(BOOKS_CATALOG[state.selectedBook])}</span>`
+          : firstTitle
+            ? `📖 <span lang="ur">${escapeHtml(selPage)}</span> — <span lang="ar" dir="rtl" class="chapter-badge text-base">${escapeHtml(firstTitle)}</span>`
+            : `📖 <span lang="ur">${escapeHtml(selPage)}</span>`;
       }
+
+      updateCounters();
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-2">
+            <div class="text-3xl">${state.activeTab === "revision" ? "🌟" : state.activeTab === "mastered" ? "🎓" : "🔍"}</div>
+            <p class="text-sm font-bold text-slate-700">
+              ${
+                state.activeTab === "revision"
+                  ? "اس فلٹر میں ابھی کوئی عبارت نشان زدہ نہیں ہے۔ کسی بھی کارڈ پر کلک کر کے مشترکہ نشان لگائیں۔"
+                  : state.activeTab === "mastered"
+                    ? "ابھی کسی عبارت پر 'یاد ہو گیا' کا نشان نہیں لگایا گیا۔"
+                    : "آپ کی تلاش یا فلٹر کے مطابق کوئی عبارت نہیں ملی۔"
+              }
+            </p>
+          </div>`;
+        return;
+      }
+
+      const filterKey = [state.selectedBook, state.activeTab, selPage,
+        document.getElementById("topicSelect")?.value || "ALL",
+        (document.getElementById("searchInput")?.value || "").trim(),
+        state.hideMastered ? 1 : 0, state.blurUrdu ? 1 : 0, state.blurArabic ? 1 : 0].join("~");
+      if (filterKey !== state.lastFilterKey) {
+        state.lastFilterKey = filterKey;
+        state.visibleCount = CARD_BATCH;
+      }
+      if (state.visibleCount < CARD_BATCH) state.visibleCount = CARD_BATCH;
+
+      const visible = filtered.slice(0, state.visibleCount);
+      grid.innerHTML = visible.map(cardHtml).join("") +
+        (visible.length < filtered.length ? loadMoreHtml(filtered.length - visible.length) : "");
+      observeSentinel();
     };
 
-    window.toggleMasteredStatus = async function (wordId) {
+    function updateCardDom(wordId) {
+      const w = state.wordsById.get(wordId);
+      if (!w) return;
+      const grid = document.getElementById("cardsGrid");
+      for (const el of grid.children) {
+        if (el.dataset && el.dataset.id === wordId) {
+          el.outerHTML = cardHtml(w);
+          return;
+        }
+      }
+    }
+
+    function afterMarkChange(wordId) {
+      updateCounters();
+      if (state.activeTab !== "all" || state.hideMastered) {
+        renderCards();
+      } else {
+        updateCardDom(wordId);
+      }
+      if (state.quizActive) renderQuizCard();
+    }
+
+    // Live-sync of marks: update only the cards whose mark actually changed,
+    // instead of rebuilding the whole grid on every snapshot.
+    function handleMarksChanged() {
+      if (state.wordsList.length === 0) return;
+      updateCounters();
+      if (state.activeTab !== "all" || state.hideMastered) {
+        renderCards();
+      } else {
+        const grid = document.getElementById("cardsGrid");
+        for (const el of [...grid.children]) {
+          if (!el.dataset || !el.dataset.id) continue;
+          const marked = state.revisionMap[el.dataset.id] ? "1" : "0";
+          const mastered = state.masteredMap[el.dataset.id] ? "1" : "0";
+          if (el.dataset.marked !== marked || el.dataset.mastered !== mastered) {
+            updateCardDom(el.dataset.id);
+          }
+        }
+      }
+      if (state.quizActive) renderQuizCard();
+    }
+
+    // One delegated click handler for all cards (no per-card inline handlers).
+    document.getElementById("cardsGrid").addEventListener("click", (event) => {
+      const card = event.target.closest(".word-card");
+      if (!card || !card.dataset.id) return;
+      const wordId = card.dataset.id;
+      const btn = event.target.closest("[data-action]");
+      const action = btn ? btn.dataset.action : "mark";
+      if (action === "mastered") {
+        toggleMasteredStatus(wordId);
+      } else if (action === "speak") {
+        const w = state.wordsById.get(wordId);
+        if (w) speakArabicText(w.arabic);
+      } else if (action === "reveal") {
+        card.classList.toggle("revealed-temporarily");
+      } else {
+        toggleRevisionBookmark(wordId);
+      }
+    });
+
+    async function toggleMark(kind, wordId) {
       if (!wordId) return;
-      const currentlyMastered = Boolean(state.masteredMap[wordId]);
-      const nextVal = currentlyMastered ? null : true;
-      const wordObj = state.wordsMap[wordId];
+      const isRevision = kind === "revision";
+      const map = isRevision ? state.revisionMap : state.masteredMap;
+      const mapRef = isRevision ? revisionMapRef : masteredMapRef;
+      const currently = Boolean(map[wordId]);
+      const nextVal = currently ? null : true;
+      const wordObj = state.wordsMap[wordId] || state.wordsById.get(wordId);
+
+      // Show the change at once; the database write follows behind it.
+      if (nextVal) map[wordId] = true; else delete map[wordId];
+      afterMarkChange(wordId);
 
       try {
-        await update(masteredMapRef, { [wordId]: nextVal });
-        showToast(
-          nextVal
-            ? `✅ "${wordObj?.urdu || "عبارت"}" یاد شدہ فہرست میں شامل ہو گئی`
-            : `↩️ "${wordObj?.urdu || "عبارت"}" کو دوبارہ دہرائی میں شامل کر دیا گیا`,
-          nextVal ? "✅" : "↩️"
-        );
+        await update(mapRef, { [wordId]: nextVal });
+        if (isRevision) {
+          showToast(
+            nextVal
+              ? `⭐ "${wordObj?.urdu || "عبارت"}" مشترکہ دہرائی میں شامل ہو گئی`
+              : `✓ "${wordObj?.urdu || "عبارت"}" سے نشان ہٹا دیا گیا`,
+            nextVal ? "⭐" : "✓"
+          );
+        } else {
+          showToast(
+            nextVal
+              ? `✅ "${wordObj?.urdu || "عبارت"}" یاد شدہ فہرست میں شامل ہو گئی`
+              : `↩️ "${wordObj?.urdu || "عبارت"}" کو دوبارہ دہرائی میں شامل کر دیا گیا`,
+            nextVal ? "✅" : "↩️"
+          );
+        }
       } catch (err) {
-        console.error("Failed to toggle mastered status:", err);
-        showToast("محفوظ کرنے میں خرابی پیش آئی", "⚠️");
+        console.error("Failed to toggle mark:", err);
+        if (currently) map[wordId] = true; else delete map[wordId];
+        afterMarkChange(wordId);
+        showToast(isRevision ? "نشان محفوظ کرنے میں خرابی پیش آئی" : "محفوظ کرنے میں خرابی پیش آئی", "⚠️");
       }
+    }
+
+    window.toggleRevisionBookmark = function (wordId) {
+      return toggleMark("revision", wordId);
+    };
+
+    window.toggleMasteredStatus = function (wordId) {
+      return toggleMark("mastered", wordId);
     };
 
     // =========================================================================
@@ -1792,7 +1963,7 @@
 
     window.onPageFilterChange = function () {
       state.selectedPage = document.getElementById("pageSelect").value;
-      populatePageDropdownAndPills(getPageGroups());
+      updatePillActive();
       populateTopicDropdown();
       renderCards();
       if (state.quizActive) {
