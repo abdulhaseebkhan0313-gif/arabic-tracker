@@ -7,6 +7,7 @@
   <!-- speed-fix 2026-12-21 v2: batched card rendering (scroll-gated), in-place mark updates -->
   <!-- day-layout 2026-12-21: BOOK_4/BOOK_5 single-column day-grouped cards -->
   <!-- nasafiyya-daycard 2026-12-21: BOOK_4 one card per day (display grouping, data untouched) -->
+  <!-- tahawiyya-daycard 2026-12-21: BOOK_5 one card per day + intro/closing cards (display grouping, data untouched) -->
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Crisp Vocalized Arabic (Amiri & Scheherazade New) & Nastaliq Urdu -->
@@ -161,7 +162,7 @@
     .day-band { line-height: 2.2; }
     .day-band .day-band-ar { line-height: 2.1; }
     .day-entry .arabic-text { line-height: 2.2; }
-    .nasafiyya-day-card .day-sub-entry + .day-sub-entry { border-top: 1px dashed #a7f3d0; }
+    .day-group-card .day-sub-entry + .day-sub-entry { border-top: 1px dashed #a7f3d0; }
     #quizArabicText, #mcqArabicPrompt { white-space: pre-line; }
     .day-entry button { line-height: 2; min-height: 44px; }
 
@@ -1042,39 +1043,63 @@
         return String(a.id).localeCompare(String(b.id));
       });
 
-      // Nasafiyya (BOOK_4): one card per day. Display-level grouping only:
-      // the 64 stored entries, their text and ids are untouched; each day
-      // becomes one synthetic card whose id (b4_day_NN) carries the day's
-      // mark/learned state in the same live maps as every other card.
-      if (state.selectedBook === "BOOK_4") {
+      // Day-divided books (BOOK_4 Nasafiyya, BOOK_5 Tahawiyya): one card
+      // per day. Display-level grouping only: stored entries, their text
+      // and ids are untouched; each day becomes one synthetic card whose
+      // id (b4_day_NN / b5_day_NN / b5_intro / b5_closing) carries the
+      // day's mark/learned state in the same live maps as every card.
+      // Tahawiyya also gets a مقدمہ card (2 entries) and an اختتام card.
+      if (state.selectedBook === "BOOK_4" || state.selectedBook === "BOOK_5") {
+        const isTahawiyya = state.selectedBook === "BOOK_5";
+        const groupKeyOf = (w) => {
+          if (isTahawiyya && /^مقدمہ/.test(w.urdu || "")) return "intro";
+          if (isTahawiyya && (w.urdu || "").trim() === "اختتام") return "closing";
+          return w.title;
+        };
         const days = [];
         for (const w of arr) {
+          const key = groupKeyOf(w);
           const last = days[days.length - 1];
-          if (last && last.title === w.title) last._dayEntries.push(w);
-          else days.push({ title: w.title, _dayEntries: [w] });
+          if (last && last.key === key) last._dayEntries.push(w);
+          else days.push({ key, title: w.title, _dayEntries: [w] });
         }
         const toUrduDigits = (n) => String(n).replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
         arr = days.map((g, idx) => {
           const entries = g._dayEntries;
-          const first = entries[0];
-          const dayAr = (g.title.match(/([٠-٩]+)/) || [])[1] || "";
+          const dayAr = (g.title.match(/الْيَوْمُ\s*([٠-٩]+)/) || g.title.match(/([٠-٩]+)/) || [])[1] || "";
           const dayNum = dayAr
             ? parseInt(dayAr.replace(/[٠-٩]/g, (d) => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]), 10)
             : idx + 1;
           const pages = [...new Set(entries.map((e) => e.page))];
           const arabic = entries.map((e) => e.arabic).join("\n");
-          const urdu = `دن ${toUrduDigits(dayNum)} — ${toUrduDigits(entries.length)} عبارتیں`;
+          let id, urdu, bandAr = g.title;
+          if (g.key === "intro") {
+            id = "b5_intro";
+            urdu = `مقدمہ — ${toUrduDigits(entries.length)} عبارتیں`;
+          } else if (g.key === "closing") {
+            id = "b5_closing";
+            urdu = "اختتام";
+            bandAr = "";
+          } else if (isTahawiyya) {
+            id = "b5_day_" + String(dayNum).padStart(2, "0");
+            const first = entries[0].urdu || "", lastL = entries[entries.length - 1].urdu || "";
+            urdu = `دن ${toUrduDigits(dayNum)} — ${first === lastL ? first : `${first} تا ${lastL.replace(/^نکتہ\s*/, "")}`}`;
+          } else {
+            id = "b4_day_" + String(dayNum).padStart(2, "0");
+            urdu = `دن ${toUrduDigits(dayNum)} — ${toUrduDigits(entries.length)} عبارتیں`;
+          }
           return {
-            id: "b4_day_" + String(dayNum).padStart(2, "0"),
-            book: "BOOK_4",
+            id,
+            book: state.selectedBook,
             page: pages[0],
             _pages: pages,
             title: g.title,
+            _bandAr: bandAr,
             urdu,
             arabic,
             order: idx + 1,
             _dayEntries: entries.map((e) => ({
-              label: (e.urdu || "").split("—").pop().trim() || e.urdu,
+              label: g.key === "closing" ? "" : ((e.urdu || "").split("—").pop().trim() || e.urdu),
               arabic: e.arabic,
               page: e.page
             })),
@@ -1141,8 +1166,11 @@
       document.getElementById("masteredCountBadge").textContent = masteredCount;
       document.getElementById("modalCloudCountBadge").textContent = state.selectedBook === "BOOK_4"
         ? `${pageGroups.length} صفحات | ${totalCount} دن`
-        : `${pageGroups.length} صفحات | ${totalCount} الفاظ`;
-      document.getElementById("allTabLabel").textContent = state.selectedBook === "BOOK_4" ? "📖 تمام دن" : "📖 تمام عبارات";
+        : state.selectedBook === "BOOK_5"
+          ? `${pageGroups.length} صفحات | ${totalCount} کارڈ (۴۰ دن + مقدمہ/اختتام)`
+          : `${pageGroups.length} صفحات | ${totalCount} الفاظ`;
+      document.getElementById("allTabLabel").textContent = state.selectedBook === "BOOK_4" ? "📖 تمام دن"
+        : state.selectedBook === "BOOK_5" ? "📖 تمام کارڈ" : "📖 تمام عبارات";
       document.getElementById("modalSelectedBookLabel").innerHTML = `<span lang="ur">منتخب کتاب:</span> <span lang="ar" class="chapter-badge">${escapeHtml(BOOKS_CATALOG[state.selectedBook])}</span>`;
 
       const emptyBox = document.getElementById("emptyDatabaseState");
@@ -1309,7 +1337,9 @@
       const masteredInFilter = filtered.filter((w) => Boolean(state.masteredMap[w.id])).length;
       document.getElementById("viewCounterText").textContent = state.selectedBook === "BOOK_4"
         ? `کل دن: ${filtered.length} | نشان زدہ دن: ${markedInFilter} | یاد شدہ دن: ${masteredInFilter}`
-        : `کل عبارات: ${filtered.length} | نشان زدہ: ${markedInFilter} | یاد شدہ: ${masteredInFilter}`;
+        : state.selectedBook === "BOOK_5"
+          ? `کل کارڈ: ${filtered.length} (۴۰ دن + مقدمہ/اختتام) | نشان زدہ کارڈ: ${markedInFilter} | یاد شدہ کارڈ: ${masteredInFilter}`
+          : `کل عبارات: ${filtered.length} | نشان زدہ: ${markedInFilter} | یاد شدہ: ${masteredInFilter}`;
     }
 
 
@@ -1366,18 +1396,10 @@
             <span lang="ur" dir="rtl" class="urdu-text font-bold text-amber-100">${escapeHtml(urLabel)}</span>
           </div>`;
     }
-    // Build cards HTML with day bands. prevEntry is the entry just before
-    // this slice in the filtered list, so a batch boundary inside a day
-    // does not repeat that day's heading.
+    // Day-divided books now render one synthetic card per day carrying its
+    // own heading band, so no separate band rows are inserted here.
     function cardsHtml(entries, prevEntry) {
-      if (!isDayBook() || state.selectedBook === "BOOK_4") return entries.map(cardHtml).join("");
-      let html = "", prevKey = prevEntry ? dayGroupKey(prevEntry) : null;
-      for (const w of entries) {
-        const k = dayGroupKey(w);
-        if (k !== prevKey) { html += dayHeadingHtml(w); prevKey = k; }
-        html += cardHtml(w);
-      }
-      return html;
+      return entries.map(cardHtml).join("");
     }
     function dayButtonsHtml(isMarked, isMastered) {
       const markBtn = isMarked
@@ -1415,23 +1437,23 @@
           `;
     }
 
-    // Nasafiyya: one card per day, the day's entries numbered inside it.
-    function nasafiyyaDayCardHtml(w, isMarked, isMastered, cardClasses) {
+    // Day-divided books: one card per day, the day's entries numbered inside it.
+    function dayGroupCardHtml(w, isMarked, isMastered, cardClasses) {
       const pageLabel = (w._pages && w._pages.length > 1)
         ? `${w._pages[0]} تا ${w._pages[w._pages.length - 1].replace(/^صفحہ\s*/, "")}`
         : w.page;
       const entriesHtml = w._dayEntries.map((e) => `
               <div class="day-sub-entry pt-2 pb-1">
-                <span lang="ur" dir="rtl" class="urdu-text text-sm font-bold text-emerald-800 ${state.blurUrdu ? "text-blurred" : ""}">${escapeHtml(e.label)}</span>
+                ${e.label ? `<span lang="ur" dir="rtl" class="urdu-text text-sm font-bold text-emerald-800 ${state.blurUrdu ? "text-blurred" : ""}">${escapeHtml(e.label)}</span>` : ""}
                 <div lang="ar" dir="rtl" class="arabic-text font-bold text-emerald-950 text-right break-words ${state.blurArabic ? "text-blurred" : ""}">${escapeHtml(e.arabic)}</div>
               </div>`).join("");
       return `
             <div
               data-id="${escapeHtml(w.id)}" data-marked="${isMarked ? 1 : 0}" data-mastered="${isMastered ? 1 : 0}"
-              class="word-card day-entry nasafiyya-day-card group cursor-pointer select-none rounded-2xl border px-4 py-3 shadow-2xs transition-all active:scale-[0.99] ${cardClasses}"
+              class="word-card day-entry day-group-card group cursor-pointer select-none rounded-2xl border px-4 py-3 shadow-2xs transition-all active:scale-[0.99] ${cardClasses}"
             >
               <div class="day-band rounded-xl bg-emerald-700 text-white px-4 py-1 shadow-sm flex flex-wrap items-center justify-between gap-x-4 gap-y-0">
-                <span lang="ar" dir="rtl" class="day-band-ar chapter-badge text-xl font-bold">${escapeHtml(w.title)}</span>
+                ${(w._bandAr ?? w.title) ? `<span lang="ar" dir="rtl" class="day-band-ar chapter-badge text-xl font-bold">${escapeHtml(w._bandAr ?? w.title)}</span>` : ""}
                 <span lang="ur" dir="rtl" class="urdu-text font-bold text-amber-100">${escapeHtml(w.urdu)}</span>
                 <span lang="ur" dir="rtl" class="text-xs font-bold text-emerald-900 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">${escapeHtml(pageLabel)}</span>
               </div>
@@ -1451,7 +1473,7 @@
           ? "bg-emerald-50/70 border-emerald-300"
           : "bg-white border-slate-200 hover:border-emerald-400";
 
-      if (w._dayEntries) return nasafiyyaDayCardHtml(w, isMarked, isMastered, cardClasses);
+      if (w._dayEntries) return dayGroupCardHtml(w, isMarked, isMastered, cardClasses);
       if (isDayBook(w.book)) return dayCardHtml(w, isMarked, isMastered, cardClasses);
 
       const starBadge = isMarked
