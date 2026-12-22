@@ -214,7 +214,6 @@
           <div class="flex flex-wrap items-center gap-2">
             <!-- Book Selector Dropdown -->
             <div class="flex items-center gap-1.5 bg-emerald-950/90 border border-emerald-600 rounded-xl px-2.5 py-1">
-              <span class="text-amber-300 text-sm">📚</span>
               <select
                 id="bookSelect"
                 onchange="onBookChange()"
@@ -235,7 +234,7 @@
               id="syncStatusBadge"
               class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-950/90 text-amber-200 border border-emerald-700"
             >
-              <span id="syncStatusDot">🟡</span>
+              <span id="syncStatusDot" style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#fbbf24"></span>
               <span id="syncStatusText">جڑ رہا ہے...</span>
             </span>
           </div>
@@ -252,7 +251,7 @@
             onclick="toggleDarkMode()"
             class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-700 transition"
             title="ڈارک موڈ تبدیل کریں"
-          >🌙</button>
+          >رات</button>
 
           <div class="flex items-center bg-emerald-900/80 border border-emerald-700 rounded-xl overflow-hidden">
             <button
@@ -275,7 +274,7 @@
             onclick="openManageModal()"
             class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-emerald-950 shadow-sm transition flex items-center gap-1.5"
           >
-            <span>➕ الفاظ شامل / JSON بیک اپ</span>
+            <span> الفاظ شامل / JSON بیک اپ</span>
           </button>
         </div>
       </div>
@@ -288,7 +287,7 @@
           onclick="switchMainTab('all')"
           class="py-2 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-emerald-950 shadow flex items-center justify-center gap-1.5"
         >
-          <span id="allTabLabel">📖 تمام عبارات</span>
+          <span id="allTabLabel"> تمام عبارات</span>
           <span
             id="allCountBadge"
             class="bg-emerald-100 text-emerald-900 text-xs font-sans font-extrabold px-2 py-0.5 rounded-full"
@@ -301,7 +300,7 @@
           onclick="switchMainTab('revision')"
           class="py-2 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition text-emerald-100 hover:bg-emerald-800/60 flex items-center justify-center gap-1.5"
         >
-          <span>⭐ نشان زدہ</span>
+          <span> نشان زدہ</span>
           <span
             id="markedCountBadge"
             class="bg-amber-400 text-slate-950 text-xs font-sans font-extrabold px-2 py-0.5 rounded-full"
@@ -314,7 +313,7 @@
           onclick="switchMainTab('mastered')"
           class="py-2 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition text-emerald-100 hover:bg-emerald-800/60 flex items-center justify-center gap-1.5"
         >
-          <span>✅ یاد شدہ</span>
+          <span> یاد شدہ</span>
           <span
             id="masteredCountBadge"
             class="bg-emerald-400 text-slate-950 text-xs font-sans font-extrabold px-2 py-0.5 rounded-full"
@@ -342,9 +341,6 @@
 
     <!-- EMPTY DATABASE STATE (Shown when selected book has 0 items) -->
     <div id="emptyDatabaseState" class="hidden bg-white rounded-3xl border-2 border-dashed border-emerald-300 p-6 sm:p-10 text-center space-y-4 shadow-sm">
-      <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-3xl">
-        📚
-      </div>
       <div class="space-y-1.5">
         <h2 id="emptyBookHeading" class="text-lg sm:text-xl font-bold text-emerald-950">
           اس کتاب میں ابھی کوئی عبارت موجود نہیں ہے
@@ -355,7 +351,7 @@
       </div>
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
         <label class="px-5 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold cursor-pointer shadow-md transition flex items-center gap-2">
-          <span>⬆️ اس کتاب کے لیے JSON فائل اپ لوڈ کریں (.json)</span>
+          <span> اس کتاب کے لیے JSON فائل اپ لوڈ کریں (.json)</span>
           <input type="file" accept=".json" multiple onchange="handleJsonFilesUpload(event)" class="hidden" />
         </label>
         <button
@@ -363,7 +359,7 @@
           onclick="openManageModal()"
           class="px-5 py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 text-xs sm:text-sm font-bold transition"
         >
-          ➕ دستی طور پر نیا لفظ شامل کریں
+           دستی طور پر نیا لفظ شامل کریں
         </button>
       </div>
     </div>
@@ -428,7 +424,7 @@
               onclick="toggleLanguageBlur('urdu')"
               class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition"
             >
-              👁️ اردو چھپائیں
+               اردو چھپائیں
             </button>
             <button
               type="button"
@@ -436,7 +432,7 @@
               onclick="toggleLanguageBlur('arabic')"
               class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition"
             >
-              👁️ عربی چھپائیں
+               عربی چھپائیں
             </button>
             <button
               type="button"
@@ -444,7 +440,7 @@
               onclick="toggleHideMastered()"
               class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition"
             >
-              🙈 یاد شدہ چھپائیں
+               یاد شدہ چھپائیں
             </button>
             <button
               type="button"
@@ -452,7 +448,7 @@
               onclick="toggleQuizMode()"
               class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-2xs transition"
             >
-              🎯 فلیش کارڈ
+               فلیش کارڈ
             </button>
             <button
               type="button"
@@ -460,7 +456,7 @@
               onclick="toggleMcqMode()"
               class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs transition"
             >
-              📝 MCQ ٹیسٹ
+               MCQ ٹیسٹ
             </button>
             <button
               type="button"
@@ -468,7 +464,7 @@
               onclick="copyCurrentListForWhatsApp()"
               class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 transition"
             >
-              📋 واٹس ایپ کاپی
+               واٹس ایپ کاپی
             </button>
           </div>
 
@@ -476,7 +472,7 @@
             <div lang="ur" dir="rtl" class="urdu-text bg-white rounded-3xl shadow-xl w-full max-w-md p-5 space-y-3 max-h-[90vh] overflow-y-auto">
               <div class="flex items-center justify-between gap-3">
                 <h3 class="text-lg font-bold text-emerald-950" style="line-height:2.2">واٹس ایپ کے لیے کون سی فہرست کاپی کریں؟</h3>
-                <button type="button" onclick="closeWhatsAppCopyMenu()" aria-label="بند کریں" class="shrink-0 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">✕</button>
+                <button type="button" onclick="closeWhatsAppCopyMenu()" aria-label="بند کریں" class="shrink-0 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">بند کریں</button>
               </div>
               <p class="text-sm text-slate-600" style="line-height:2.1">تعداد موجودہ کتاب اور موجودہ فلٹر کے مطابق ہے۔ ایم سی کیو والی فہرست آخری ٹیسٹ کی ہے۔</p>
               <button type="button" id="waCopyMarkedBtn" onclick="copyWhatsAppSelection('marked')" class="whatsapp-menu-btn w-full text-right px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 font-bold text-emerald-950"></button>
@@ -492,14 +488,14 @@
               onclick="stepPage(-1)"
               class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold transition"
             >
-              ➡️ پچھلا صفحہ
+               پچھلا صفحہ
             </button>
             <button
               type="button"
               onclick="stepPage(1)"
               class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold transition"
             >
-              اگلا صفحہ ⬅️
+              اگلا صفحہ
             </button>
           </div>
         </div>
@@ -520,7 +516,7 @@
             type="button"
             onclick="toggleQuizMode(false)"
             class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold"
-          >✕ بند کریں</button>
+          >بند کریں</button>
         </div>
 
         <div class="py-4 space-y-4">
@@ -533,7 +529,7 @@
               onclick="revealQuizAnswer()"
               class="px-5 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm transition"
             >
-              👁️ عربی جواب دیکھیں
+               عربی جواب دیکھیں
             </button>
             <div id="quizArabicWrap" class="hidden space-y-2 mt-2">
               <div id="quizArabicText" lang="ar" dir="rtl" class="arabic-text text-2xl sm:text-3xl font-bold text-emerald-950"></div>
@@ -541,7 +537,7 @@
                 type="button"
                 onclick="speakCurrentQuizArabic()"
                 class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-bold transition"
-              >🔊 عربی تلفظ سنیں</button>
+              > عربی تلفظ سنیں</button>
             </div>
           </div>
         </div>
@@ -551,27 +547,27 @@
             type="button"
             onclick="moveQuizCard(-1)"
             class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold"
-          >➡️ پچھلا کارڈ</button>
+          > پچھلا کارڈ</button>
 
           <button
             type="button"
             id="quizToggleMarkBtn"
             onclick="toggleQuizCardBookmark()"
             class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-sm"
-          >⭐ نشان لگائیں</button>
+          > نشان لگائیں</button>
 
           <button
             type="button"
             id="quizToggleMasteredBtn"
             onclick="toggleQuizCardMastered()"
             class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm"
-          >✅ یاد ہو گیا</button>
+          > یاد ہو گیا</button>
 
           <button
             type="button"
             onclick="moveQuizCard(1)"
             class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold"
-          >اگلا کارڈ ⬅️</button>
+          >اگلا کارڈ</button>
         </div>
       </div>
 
@@ -586,7 +582,7 @@
             type="button"
             onclick="toggleMcqMode(false)"
             class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold"
-          >✕ ٹیسٹ بند کریں</button>
+          >ٹیسٹ بند کریں</button>
         </div>
 
         <!-- MCQ setup: page range + question count, no repeats until the range is exhausted -->
@@ -612,9 +608,9 @@
           </div>
           <p id="mcqRangeStatus" lang="ur" class="text-sm font-bold text-indigo-900"></p>
           <div class="flex flex-wrap gap-2.5">
-            <button type="button" onclick="startMcqSession()" class="mcq-setup-btn px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm">▶️ ٹیسٹ شروع کریں</button>
+            <button type="button" onclick="startMcqSession()" class="mcq-setup-btn px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm"> ٹیسٹ شروع کریں</button>
             <button type="button" onclick="startMcqFilteredSession()" class="mcq-setup-btn px-5 py-2 rounded-xl bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-300 text-sm font-bold">موجودہ فلٹر سے ٹیسٹ (پرانا طریقہ)</button>
-            <button type="button" onclick="resetMcqRangeUsed()" class="mcq-setup-btn px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-sm font-bold">🔄 اس دائرے کے سوالات نئے سرے سے</button>
+            <button type="button" onclick="resetMcqRangeUsed()" class="mcq-setup-btn px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-sm font-bold"> اس دائرے کے سوالات نئے سرے سے</button>
           </div>
           <p lang="ur" class="text-xs text-slate-600" style="line-height:2.1">ہر راؤنڈ میں نئے سوالات آئیں گے۔ جب تک اس دائرے کے سارے کلمات سوال بن کر نہ آ جائیں، کوئی سوال دوبارہ نہیں آئے گا۔</p>
         </div>
@@ -627,7 +623,7 @@
               type="button"
               onclick="speakCurrentMcqArabic()"
               class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-bold"
-            >🔊 تلفظ سنیں</button>
+            > تلفظ سنیں</button>
           </div>
 
           <div id="mcqOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
@@ -638,12 +634,11 @@
               id="mcqNextBtn"
               onclick="nextMcqQuestion()"
               class="hidden px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm"
-            >اگلا سوال ⬅️</button>
+            >اگلا سوال</button>
           </div>
         </div>
 
         <div id="mcqResultArea" class="hidden text-center py-6 space-y-4">
-          <div class="text-4xl">🏆</div>
           <h3 id="mcqResultHeading" class="text-xl font-bold text-emerald-950">ٹیسٹ مکمل ہو گیا!</h3>
           <p id="mcqFinalScoreText" class="text-base font-bold text-indigo-700" style="line-height:2.15"></p>
           <div class="flex flex-wrap justify-center gap-3">
@@ -652,13 +647,13 @@
               id="mcqAgainBtn"
               onclick="startMcqAgain()"
               class="mcq-setup-btn px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold"
-            >🔄 اگلا راؤنڈ (نئے سوالات)</button>
+            > اگلا راؤنڈ (نئے سوالات)</button>
             <button
               type="button"
               id="mcqRestartBtn"
               onclick="restartMcqFromScratch()"
               class="mcq-setup-btn hidden px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold"
-            >🔄 نئے سرے سے شروع کریں</button>
+            > نئے سرے سے شروع کریں</button>
             <button
               type="button"
               onclick="showMcqSetup()"
@@ -685,20 +680,20 @@
       <!-- Modal Header -->
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-emerald-950">➕ الفاظ شامل کریں اور JSON بیک اپ سنبھالیں</h2>
+          <h2 class="text-base sm:text-lg font-bold text-emerald-950"> الفاظ شامل کریں اور JSON بیک اپ سنبھالیں</h2>
           <p id="modalSelectedBookLabel" class="text-xs font-bold text-amber-700"></p>
         </div>
         <button
           type="button"
           onclick="closeManageModal()"
           class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center"
-        >✕</button>
+        >بند کریں</button>
       </div>
 
       <!-- Section A: JSON Upload & Full Download -->
       <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-emerald-950">☁️ JSON بیک اپ فائل اپ لوڈ / ڈاؤن لوڈ</h3>
+          <h3 class="text-sm font-bold text-emerald-950"> JSON بیک اپ فائل اپ لوڈ / ڈاؤن لوڈ</h3>
           <span id="modalCloudCountBadge" class="text-xs font-bold bg-white text-emerald-900 px-2.5 py-1 rounded-full border border-emerald-200">
             0 صفحات | 0 الفاظ
           </span>
@@ -708,7 +703,7 @@
         </p>
         <div class="flex flex-wrap items-center gap-2.5">
           <label class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold cursor-pointer shadow-sm transition flex items-center gap-2">
-            <span>⬆️ JSON فائلیں اپ لوڈ کریں (.json)</span>
+            <span> JSON فائلیں اپ لوڈ کریں (.json)</span>
             <input type="file" accept=".json" multiple onchange="handleJsonFilesUpload(event)" class="hidden" />
           </label>
 
@@ -717,14 +712,14 @@
             onclick="downloadFullJsonBackup()"
             class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold transition"
           >
-            ⬇️ اس کتاب کا مکمل بیک اپ ڈاؤن لوڈ کریں
+             اس کتاب کا مکمل بیک اپ ڈاؤن لوڈ کریں
           </button>
         </div>
       </div>
 
       <!-- Section B: Add Single Phrase Manually -->
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-bold text-slate-900">✍️ ایک نیا لفظ یا جملہ دستی طور پر شامل کریں</h3>
+        <h3 class="text-sm font-bold text-slate-900"> ایک نیا لفظ یا جملہ دستی طور پر شامل کریں</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="manualPageInput" class="block text-xs font-bold text-slate-700 mb-1">صفحہ نمبر:</label>
@@ -769,7 +764,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <label class="inline-flex items-center gap-2 text-xs font-bold text-amber-900 cursor-pointer">
             <input type="checkbox" id="manualMarkCheckbox" class="rounded text-emerald-600" />
-            <span>⭐ ساتھ ہی دہرائی کے لیے نشان زد بھی کریں</span>
+            <span> ساتھ ہی دہرائی کے لیے نشان زد بھی کریں</span>
           </label>
           <button
             type="button"
@@ -799,7 +794,6 @@
     id="toast"
     class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2"
   >
-    <span id="toastIcon">✅</span>
     <span id="toastMsg">محفوظ ہو گیا</span>
   </div>
 
@@ -879,7 +873,7 @@
 
     if (state.darkMode) {
       document.body.classList.add("dark-mode");
-      document.getElementById("darkModeBtn").textContent = "☀️";
+      document.getElementById("darkModeBtn").textContent = "دن";
     }
     if (BOOKS_CATALOG[state.selectedBook]) {
       document.getElementById("bookSelect").value = state.selectedBook;
@@ -980,12 +974,12 @@
         audio.onended = () => playChunk(index + 1);
         audio.onerror = () => {
           if (token === internetAudioToken) {
-            showToast("آواز نہیں چل سکی، انٹرنیٹ دیکھ کر دوبارہ کوشش کریں", "⚠️");
+            showToast("آواز نہیں چل سکی، انٹرنیٹ دیکھ کر دوبارہ کوشش کریں", "");
           }
         };
         audio.play().catch(() => {
           if (token === internetAudioToken) {
-            showToast("آواز نہیں چل سکی، انٹرنیٹ دیکھ کر دوبارہ کوشش کریں", "⚠️");
+            showToast("آواز نہیں چل سکی، انٹرنیٹ دیکھ کر دوبارہ کوشش کریں", "");
           }
         });
       };
@@ -1077,10 +1071,10 @@
       const dot = document.getElementById("syncStatusDot");
       const text = document.getElementById("syncStatusText");
       if (snap.val() === true) {
-        dot.textContent = "🟢";
+        dot.style.background = "#34d399";
         text.textContent = "لائیو سنک فعال";
       } else {
-        dot.textContent = "🟡";
+        dot.style.background = "#fbbf24";
         text.textContent = "جڑ رہا ہے...";
       }
     });
@@ -1095,7 +1089,7 @@
       },
       (error) => {
         console.error("Realtime Database words read error:", error);
-        showToast("ڈیٹابیس پڑھنے میں خرابی پیش آئی", "⚠️");
+        showToast("ڈیٹابیس پڑھنے میں خرابی پیش آئی", "");
       }
     );
 
@@ -1251,14 +1245,14 @@
       toggleMcqMode(false);
       rebuildSortedWordsList();
       refreshUI();
-      showToast(`منتخب کتاب: ${BOOKS_CATALOG[state.selectedBook]}`, "📚");
+      showToast(`منتخب کتاب: ${BOOKS_CATALOG[state.selectedBook]}`, "");
     };
 
     window.toggleDarkMode = function () {
       state.darkMode = !state.darkMode;
       document.body.classList.toggle("dark-mode", state.darkMode);
       localStorage.setItem("arabic_tracker_dark", state.darkMode ? "1" : "0");
-      document.getElementById("darkModeBtn").textContent = state.darkMode ? "☀️" : "🌙";
+      document.getElementById("darkModeBtn").textContent = state.darkMode ? "دن" : "رات";
     };
 
     // =========================================================================
@@ -1298,9 +1292,9 @@
             : state.selectedBook === "BOOK_6"
               ? `${pageGroups.length} صفحات | ${totalCount} کارڈ (احادیث + مقدمہ)`
               : `${pageGroups.length} صفحات | ${totalCount} الفاظ`;
-      document.getElementById("allTabLabel").textContent = state.selectedBook === "BOOK_4" ? "📖 تمام دن"
-        : state.selectedBook === "BOOK_6" ? "📖 تمام احادیث"
-        : (state.selectedBook === "BOOK_5" || state.selectedBook === "BOOK_3") ? "📖 تمام کارڈ" : "📖 تمام عبارات";
+      document.getElementById("allTabLabel").textContent = state.selectedBook === "BOOK_4" ? " تمام دن"
+        : state.selectedBook === "BOOK_6" ? " تمام احادیث"
+        : (state.selectedBook === "BOOK_5" || state.selectedBook === "BOOK_3") ? " تمام کارڈ" : " تمام عبارات";
       document.getElementById("modalSelectedBookLabel").innerHTML = `<span lang="ur">منتخب کتاب:</span> <span lang="ar" class="chapter-badge">${escapeHtml(BOOKS_CATALOG[state.selectedBook])}</span>`;
 
       const emptyBox = document.getElementById("emptyDatabaseState");
@@ -1542,14 +1536,14 @@
     }
     function dayButtonsHtml(isMarked, isMastered) {
       const markBtn = isMarked
-        ? `<button type="button" data-action="mark" class="inline-flex items-center gap-1 px-4 py-1 rounded-full text-sm font-bold bg-amber-500 text-white shadow-2xs hover:bg-amber-600 transition">⭐ نشان زدہ</button>`
-        : `<button type="button" data-action="mark" class="inline-flex items-center gap-1 px-4 py-1 rounded-full text-sm font-medium bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition">☆ نشان لگائیں</button>`;
+        ? `<button type="button" data-action="mark" class="inline-flex items-center gap-1 px-4 py-1 rounded-full text-sm font-bold bg-amber-500 text-white shadow-2xs hover:bg-amber-600 transition"> نشان زدہ</button>`
+        : `<button type="button" data-action="mark" class="inline-flex items-center gap-1 px-4 py-1 rounded-full text-sm font-medium bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition"> نشان لگائیں</button>`;
       const masteredBtn = isMastered
-        ? `<button type="button" data-action="mastered" class="inline-flex items-center gap-1 px-4 py-1 rounded-full text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition">✅ یاد شدہ</button>`
-        : `<button type="button" data-action="mastered" class="inline-flex items-center gap-1 px-4 py-1 rounded-full text-sm font-medium bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition">✓ یاد ہو گیا</button>`;
-      const speakBtn = `<button type="button" data-action="speak" class="inline-flex items-center gap-1 px-4 py-1 rounded-full text-sm font-bold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition" title="عربی تلفظ سنیں">🔊 آواز</button>`;
+        ? `<button type="button" data-action="mastered" class="inline-flex items-center gap-1 px-4 py-1 rounded-full text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition"> یاد شدہ</button>`
+        : `<button type="button" data-action="mastered" class="inline-flex items-center gap-1 px-4 py-1 rounded-full text-sm font-medium bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition"> یاد ہو گیا</button>`;
+      const speakBtn = `<button type="button" data-action="speak" class="inline-flex items-center gap-1 px-4 py-1 rounded-full text-sm font-bold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition" title="عربی تلفظ سنیں"> آواز</button>`;
       const revealBtn = (state.blurUrdu || state.blurArabic)
-        ? `<button type="button" data-action="reveal" class="px-4 py-1 rounded-full text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">👁️ دکھائیں</button>`
+        ? `<button type="button" data-action="reveal" class="px-4 py-1 rounded-full text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"> دکھائیں</button>`
         : "";
       return `
               <div class="flex flex-wrap items-center gap-2 pt-1">
@@ -1668,17 +1662,17 @@
       if (isDayBook(w.book)) return dayCardHtml(w, isMarked, isMastered, cardClasses);
 
       const starBadge = isMarked
-        ? `<button type="button" data-action="mark" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-white shadow-2xs hover:bg-amber-600 transition">⭐ نشان زدہ</button>`
-        : `<button type="button" data-action="mark" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 transition">☆ نشان لگائیں</button>`;
+        ? `<button type="button" data-action="mark" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-white shadow-2xs hover:bg-amber-600 transition"> نشان زدہ</button>`
+        : `<button type="button" data-action="mark" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 transition"> نشان لگائیں</button>`;
 
       const masteredBadge = isMastered
-        ? `<button type="button" data-action="mastered" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition">✅ یاد شدہ</button>`
-        : `<button type="button" data-action="mastered" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 transition">✓ یاد ہو گیا</button>`;
+        ? `<button type="button" data-action="mastered" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition"> یاد شدہ</button>`
+        : `<button type="button" data-action="mastered" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 transition"> یاد ہو گیا</button>`;
 
-      const speakBtn = `<button type="button" data-action="speak" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition" title="عربی تلفظ سنیں">🔊</button>`;
+      const speakBtn = `<button type="button" data-action="speak" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition" title="عربی تلفظ سنیں">آواز</button>`;
 
       const revealBtn = (state.blurUrdu || state.blurArabic)
-        ? `<button type="button" data-action="reveal" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">👁️ دکھائیں</button>`
+        ? `<button type="button" data-action="reveal" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"> دکھائیں</button>`
         : "";
 
       return `
@@ -1793,19 +1787,19 @@
 
       if (state.activeTab === "revision") {
         headingEl.innerHTML = selPage === "ALL"
-          ? `<span lang="ur">⭐ مشترکہ نشان زدہ دہرائی (تمام صفحات)</span>`
-          : `<span lang="ur">⭐ مشترکہ نشان زدہ دہرائی — ${escapeHtml(selPage)}</span>`;
+          ? `<span lang="ur"> مشترکہ نشان زدہ دہرائی (تمام صفحات)</span>`
+          : `<span lang="ur"> مشترکہ نشان زدہ دہرائی — ${escapeHtml(selPage)}</span>`;
       } else if (state.activeTab === "mastered") {
         headingEl.innerHTML = selPage === "ALL"
-          ? `<span lang="ur">✅ پکی یاد شدہ عبارات (تمام صفحات)</span>`
-          : `<span lang="ur">✅ پکی یاد شدہ عبارات — ${escapeHtml(selPage)}</span>`;
+          ? `<span lang="ur"> پکی یاد شدہ عبارات (تمام صفحات)</span>`
+          : `<span lang="ur"> پکی یاد شدہ عبارات — ${escapeHtml(selPage)}</span>`;
       } else {
         const firstTitle = filtered[0]?.title;
         headingEl.innerHTML = selPage === "ALL"
-          ? `📖 <span lang="ar" dir="rtl" class="chapter-badge text-base">${escapeHtml(BOOKS_CATALOG[state.selectedBook])}</span>`
+          ? ` <span lang="ar" dir="rtl" class="chapter-badge text-base">${escapeHtml(BOOKS_CATALOG[state.selectedBook])}</span>`
           : firstTitle
-            ? `📖 <span lang="ur">${escapeHtml(selPage)}</span> — <span lang="ar" dir="rtl" class="chapter-badge text-base">${escapeHtml(firstTitle)}</span>`
-            : `📖 <span lang="ur">${escapeHtml(selPage)}</span>`;
+            ? ` <span lang="ur">${escapeHtml(selPage)}</span> — <span lang="ar" dir="rtl" class="chapter-badge text-base">${escapeHtml(firstTitle)}</span>`
+            : ` <span lang="ur">${escapeHtml(selPage)}</span>`;
       }
 
       updateCounters();
@@ -1813,7 +1807,6 @@
       if (filtered.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-2">
-            <div class="text-3xl">${state.activeTab === "revision" ? "🌟" : state.activeTab === "mastered" ? "🎓" : "🔍"}</div>
             <p class="text-sm font-bold text-slate-700">
               ${
                 state.activeTab === "revision"
@@ -1926,23 +1919,23 @@
         if (isRevision) {
           showToast(
             nextVal
-              ? `⭐ "${wordObj?.urdu || "عبارت"}" مشترکہ دہرائی میں شامل ہو گئی`
-              : `✓ "${wordObj?.urdu || "عبارت"}" سے نشان ہٹا دیا گیا`,
-            nextVal ? "⭐" : "✓"
+              ? ` "${wordObj?.urdu || "عبارت"}" مشترکہ دہرائی میں شامل ہو گئی`
+              : ` "${wordObj?.urdu || "عبارت"}" سے نشان ہٹا دیا گیا`,
+            nextVal ? "" : ""
           );
         } else {
           showToast(
             nextVal
-              ? `✅ "${wordObj?.urdu || "عبارت"}" یاد شدہ فہرست میں شامل ہو گئی`
-              : `↩️ "${wordObj?.urdu || "عبارت"}" کو دوبارہ دہرائی میں شامل کر دیا گیا`,
-            nextVal ? "✅" : "↩️"
+              ? ` "${wordObj?.urdu || "عبارت"}" یاد شدہ فہرست میں شامل ہو گئی`
+              : ` "${wordObj?.urdu || "عبارت"}" کو دوبارہ دہرائی میں شامل کر دیا گیا`,
+            nextVal ? "" : ""
           );
         }
       } catch (err) {
         console.error("Failed to toggle mark:", err);
         if (currently) map[wordId] = true; else delete map[wordId];
         afterMarkChange(wordId);
-        showToast(isRevision ? "نشان محفوظ کرنے میں خرابی پیش آئی" : "محفوظ کرنے میں خرابی پیش آئی", "⚠️");
+        showToast(isRevision ? "نشان محفوظ کرنے میں خرابی پیش آئی" : "محفوظ کرنے میں خرابی پیش آئی", "");
       }
     }
 
@@ -1982,7 +1975,7 @@
               : null;
 
           if (!rawWords) {
-            showToast(`فائل "${file.name}" کا فارمیٹ درست نہیں`, "⚠️");
+            showToast(`فائل "${file.name}" کا فارمیٹ درست نہیں`, "");
             continue;
           }
 
@@ -2034,7 +2027,7 @@
           });
         } catch (err) {
           console.error("JSON file parse error:", err);
-          showToast(`فائل "${file.name}" پڑھنے میں غلطی ہوئی`, "⚠️");
+          showToast(`فائل "${file.name}" پڑھنے میں غلطی ہوئی`, "");
         }
       }
 
@@ -2067,13 +2060,13 @@
             state.selectedPage = firstNewPage;
           }
           closeManageModal();
-          showToast(`ماشاء اللہ! ${addedCount} نئی عبارات لائیو کتاب میں شامل ہو گئیں`, "🎉");
+          showToast(`ماشاء اللہ! ${addedCount} نئی عبارات لائیو کتاب میں شامل ہو گئیں`, "");
         } else {
-          showToast("یہ تمام صفحات پہلے سے اس کتاب میں موجود ہیں!", "ℹ️");
+          showToast("یہ تمام صفحات پہلے سے اس کتاب میں موجود ہیں!", "");
         }
       } catch (err) {
         console.error("Firebase batch update error:", err);
-        showToast("Firebase میں ڈیٹا محفوظ کرتے وقت خرابی ہوئی", "⚠️");
+        showToast("Firebase میں ڈیٹا محفوظ کرتے وقت خرابی ہوئی", "");
       } finally {
         setTimeout(() => {
           banner.classList.add("hidden");
@@ -2111,7 +2104,7 @@
       document.body.appendChild(link);
       link.click();
       link.remove();
-      showToast("مکمل JSON بیک اپ ڈاؤن لوڈ ہو گیا", "⬇️");
+      showToast("مکمل JSON بیک اپ ڈاؤن لوڈ ہو گیا", "");
     };
 
     // =========================================================================
@@ -2126,7 +2119,7 @@
       const shouldMark = document.getElementById("manualMarkCheckbox").checked;
 
       if (!urdu || !arabic) {
-        showToast("براہ کرم اردو اور عربی دونوں خانے پُر کریں", "⚠️");
+        showToast("براہ کرم اردو اور عربی دونوں خانے پُر کریں", "");
         return;
       }
 
@@ -2163,10 +2156,10 @@
 
         state.selectedPage = page;
         closeManageModal();
-        showToast("نئی عبارت مشترکہ کتاب میں شامل ہو گئی!", "✅");
+        showToast("نئی عبارت مشترکہ کتاب میں شامل ہو گئی!", "");
       } catch (err) {
         console.error("Manual add error:", err);
-        showToast("محفوظ کرنے میں خرابی ہوئی", "⚠️");
+        showToast("محفوظ کرنے میں خرابی ہوئی", "");
       }
     };
 
@@ -2176,7 +2169,7 @@
     window.toggleQuizMode = function (forceState) {
       const filtered = getFilteredWords();
       if (filtered.length === 0 && forceState !== false) {
-        showToast("فلیش کارڈ کے لیے اس فہرست میں کوئی عبارت موجود نہیں", "ℹ️");
+        showToast("فلیش کارڈ کے لیے اس فہرست میں کوئی عبارت موجود نہیں", "");
         return;
       }
 
@@ -2223,8 +2216,8 @@
         revealBtn.classList.remove("hidden");
       }
 
-      document.getElementById("quizToggleMarkBtn").textContent = isMarked ? "⭐ نشان زدہ ہے" : "☆ نشان لگائیں";
-      document.getElementById("quizToggleMasteredBtn").textContent = isMastered ? "✅ یاد شدہ ہے" : "✓ یاد ہو گیا";
+      document.getElementById("quizToggleMarkBtn").textContent = isMarked ? " نشان زدہ ہے" : " نشان لگائیں";
+      document.getElementById("quizToggleMasteredBtn").textContent = isMastered ? " یاد شدہ ہے" : " یاد ہو گیا";
     }
 
     window.revealQuizAnswer = function () {
@@ -2396,7 +2389,7 @@
 
     window.toggleMcqMode = function (forceState) {
       if (state.wordsList.length < 4 && forceState !== false) {
-        showToast("MCQ ٹیسٹ کے لیے کم از کم 4 عبارات درکار ہیں", "ℹ️");
+        showToast("MCQ ٹیسٹ کے لیے کم از کم 4 عبارات درکار ہیں", "");
         return;
       }
 
@@ -2426,7 +2419,7 @@
 
     function startMcqWithPool(pool, scopeKey, mode) {
       if (pool.length === 0) {
-        showToast("اس دائرے میں کوئی عبارت موجود نہیں، صفحات بدل کر دیکھیں", "ℹ️");
+        showToast("اس دائرے میں کوئی عبارت موجود نہیں، صفحات بدل کر دیکھیں", "");
         showMcqSetup();
         return;
       }
@@ -2502,7 +2495,7 @@
     window.startMcqFilteredSession = function () {
       const pool = getFilteredWords();
       if (pool.length === 0) {
-        showToast("موجودہ فلٹر میں کوئی عبارت موجود نہیں", "ℹ️");
+        showToast("موجودہ فلٹر میں کوئی عبارت موجود نہیں", "");
         return;
       }
       startMcqWithPool(pool, mcqFilteredScopeKey(), "filtered");
@@ -2518,7 +2511,7 @@
       delete store[mcqRangeScopeKey()];
       saveMcqUsedStore(store);
       updateMcqSetupStatus();
-      showToast("اس دائرے کے سوالات نئے سرے سے شروع ہوں گے", "🔄");
+      showToast("اس دائرے کے سوالات نئے سرے سے شروع ہوں گے", "");
     };
 
     window.restartMcqFromScratch = function () {
@@ -2582,7 +2575,7 @@
       });
 
       const nextBtn = document.getElementById("mcqNextBtn");
-      nextBtn.textContent = state.mcqIndex + 1 < state.mcqQuestions.length ? "اگلا سوال ⬅️" : "نتیجہ دیکھیں 🏆";
+      nextBtn.textContent = state.mcqIndex + 1 < state.mcqQuestions.length ? "اگلا سوال" : "نتیجہ دیکھیں ";
       nextBtn.classList.remove("hidden");
     };
 
@@ -2635,7 +2628,7 @@
     window.toggleHideMastered = function () {
       state.hideMastered = !state.hideMastered;
       const btn = document.getElementById("hideMasteredBtn");
-      btn.textContent = state.hideMastered ? "👁️ یاد شدہ دکھائیں" : "🙈 یاد شدہ چھپائیں";
+      btn.textContent = state.hideMastered ? " یاد شدہ دکھائیں" : " یاد شدہ چھپائیں";
       renderCards();
     };
 
@@ -2674,13 +2667,13 @@
       if (lang === "urdu") {
         state.blurUrdu = !state.blurUrdu;
         document.getElementById("toggleUrduBtn").textContent = state.blurUrdu
-          ? "🙈 اردو دکھائیں"
-          : "👁️ اردو چھپائیں";
+          ? " اردو دکھائیں"
+          : " اردو چھپائیں";
       } else {
         state.blurArabic = !state.blurArabic;
         document.getElementById("toggleArabicBtn").textContent = state.blurArabic
-          ? "🙈 عربی دکھائیں"
-          : "👁️ عربی چھپائیں";
+          ? " عربی دکھائیں"
+          : " عربی چھپائیں";
       }
       renderCards();
     };
@@ -2719,10 +2712,10 @@
     }
     window.copyCurrentListForWhatsApp = function () {
       const lists = whatsappSelectionLists();
-      document.getElementById("waCopyMarkedBtn").textContent = `⭐ صرف نشان زدہ (${lists.marked.length})`;
-      document.getElementById("waCopyNotMasteredBtn").textContent = `📚 جو یاد نہیں ہوئے (${lists.notMastered.length})`;
-      document.getElementById("waCopyMcqWrongBtn").textContent = `❌ ایم سی کیو میں غلط ہوئے (${lists.mcqWrong.length})`;
-      document.getElementById("waCopyAllBtn").textContent = `📋 ساری موجودہ فہرست (${lists.all.length})`;
+      document.getElementById("waCopyMarkedBtn").textContent = ` صرف نشان زدہ (${lists.marked.length})`;
+      document.getElementById("waCopyNotMasteredBtn").textContent = ` جو یاد نہیں ہوئے (${lists.notMastered.length})`;
+      document.getElementById("waCopyMcqWrongBtn").textContent = ` ایم سی کیو میں غلط ہوئے (${lists.mcqWrong.length})`;
+      document.getElementById("waCopyAllBtn").textContent = ` ساری موجودہ فہرست (${lists.all.length})`;
       const menu = document.getElementById("whatsappCopyMenu");
       menu.classList.remove("hidden");
       menu.classList.add("flex");
@@ -2742,19 +2735,19 @@
         all: "کاپی کرنے کے لیے کوئی عبارت موجود نہیں",
       };
       if (list.length === 0) {
-        showToast(emptyMessages[kind] || emptyMessages.all, "ℹ️");
+        showToast(emptyMessages[kind] || emptyMessages.all, "");
         return;
       }
       const titles = {
-        marked: "⭐ *آج کے کمزور جملے — صرف نشان زدہ*",
-        notMastered: "📚 *جو جملے ابھی یاد نہیں ہوئے*",
-        mcqWrong: "❌ *ایم سی کیو میں غلط ہونے والے جملے*",
-        all: `📖 *${BOOKS_CATALOG[state.selectedBook]}*`,
+        marked: " *آج کے کمزور جملے — صرف نشان زدہ*",
+        notMastered: " *جو جملے ابھی یاد نہیں ہوئے*",
+        mcqWrong: " *ایم سی کیو میں غلط ہونے والے جملے*",
+        all: ` *${BOOKS_CATALOG[state.selectedBook]}*`,
       };
       const dateText = new Date().toLocaleDateString("ur-PK", { day: "numeric", month: "long", year: "numeric" });
       let text = `${titles[kind]}\nتاریخ: ${dateText}\nکل: ${list.length} جملے\n\n`;
       list.forEach((w, i) => {
-        text += `${i + 1}. ${hadithTranslation(w)} ⬅️ *${w.arabic}* (${w.page})\n`;
+        text += `${i + 1}. ${hadithTranslation(w)} *${w.arabic}* (${w.page})\n`;
       });
       let copied = false;
       try {
@@ -2772,9 +2765,9 @@
       }
       if (copied) {
         closeWhatsAppCopyMenu();
-        showToast(`${list.length} جملے کاپی ہو گئے! اب واٹس ایپ پر پیسٹ کریں`, "📋");
+        showToast(`${list.length} جملے کاپی ہو گئے! اب واٹس ایپ پر پیسٹ کریں`, "");
       } else {
-        showToast("کاپی نہیں ہو سکی، دوبارہ کوشش کریں", "ℹ️");
+        showToast("کاپی نہیں ہو سکی، دوبارہ کوشش کریں", "");
       }
     };
 
@@ -2791,10 +2784,9 @@
     };
 
     let toastTimer = null;
-    window.showToast = function (msg, icon = "✅") {
+    window.showToast = function (msg, icon = "") {
       const toast = document.getElementById("toast");
       document.getElementById("toastMsg").textContent = msg;
-      document.getElementById("toastIcon").textContent = icon;
       toast.classList.remove("opacity-0");
       toast.classList.add("opacity-100");
       clearTimeout(toastTimer);
