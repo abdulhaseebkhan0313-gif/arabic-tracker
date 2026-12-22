@@ -9,6 +9,7 @@
   <!-- nasafiyya-daycard 2026-12-21: BOOK_4 one card per day (display grouping, data untouched) -->
   <!-- tahawiyya-daycard 2026-12-21: BOOK_5 one card per day + intro/closing cards (display grouping, data untouched) -->
   <!-- badali-paircard 2026-12-21: BOOK_3 two verses per card, single column (display grouping, data untouched) -->
+  <!-- kifayat 2026-12-21: BOOK_6 Kifayatut Talibin, one hadith per card, single column -->
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Crisp Vocalized Arabic (Amiri & Scheherazade New) & Nastaliq Urdu -->
@@ -167,6 +168,13 @@
     #quizArabicText, #mcqArabicPrompt { white-space: pre-line; }
     .day-entry button { line-height: 2; min-height: 44px; }
 
+    /* Kifayatut Talibin (BOOK_6): long hadith cards, labelled sections */
+    .hadith-card { contain-intrinsic-size: auto 700px; }
+    .hadith-card .arabic-text { line-height: 2.3; }
+    .hadith-section { border-top: 1px dashed #a7f3d0; padding-top: 0.35rem; }
+    .hadith-section .arabic-text, .hadith-section .urdu-text { line-height: 2.3; white-space: pre-line; }
+    .hadith-section-label { line-height: 2.1; }
+
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
@@ -204,6 +212,7 @@
                 <option value="BOOK_3" lang="ar" dir="rtl" class="bg-emerald-950 text-amber-200">قَصِيدَةُ بَدْءِ الْأَمَالِي</option>
                 <option value="BOOK_4" lang="ar" dir="rtl" class="bg-emerald-950 text-amber-200">مَتْنُ الْعَقَائِدِ النَّسَفِيَّةِ</option>
                 <option value="BOOK_5" lang="ar" dir="rtl" class="bg-emerald-950 text-amber-200">الْعَقِيدَةُ الطَّحَاوِيَّةُ</option>
+                <option value="BOOK_6" lang="ar" dir="rtl" class="bg-emerald-950 text-amber-200">كِفَايَةُ الطَّالِبِينَ فِي شَرْحِ زَادِ الطَّالِبِينَ</option>
               </select>
             </div>
 
@@ -751,7 +760,8 @@
       BOOK_2: "اَلْكِتَابُ الثَّانِي — دوسری کتاب",
       BOOK_3: "قَصِيدَةُ بَدْءِ الْأَمَالِي",
       BOOK_4: "مَتْنُ الْعَقَائِدِ النَّسَفِيَّةِ",
-      BOOK_5: "الْعَقِيدَةُ الطَّحَاوِيَّةُ"
+      BOOK_5: "الْعَقِيدَةُ الطَّحَاوِيَّةُ",
+      BOOK_6: "كِفَايَةُ الطَّالِبِينَ فِي شَرْحِ زَادِ الطَّالِبِينَ"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -790,6 +800,7 @@
       dropdownSig: ""
     };
     const CARD_BATCH = 120;
+    function cardBatch() { return state.selectedBook === "BOOK_6" ? 30 : CARD_BATCH; } // long hadith cards load in smaller batches
 
     if (state.darkMode) {
       document.body.classList.add("dark-mode");
@@ -1029,7 +1040,7 @@
           urdu: item.urdu || "",
           arabic: item.arabic || "",
           order: typeof item.order === "number" ? item.order : extractItemSeq({ id: item.id || key }),
-          _normArabic: normalizeArabic(item.arabic || ""),
+          _normArabic: normalizeArabic((item.arabic || "") + (resolveItemBook(item) === "BOOK_6" ? " " + (item.urdu || "") : "")),
           _normTitle: normalizeArabic(item.title || ""),
           _urduLower: (item.urdu || "").toLowerCase(),
           _pageLower: (item.page || "دیگر").toLowerCase()
@@ -1203,8 +1214,11 @@
           ? `${pageGroups.length} صفحات | ${totalCount} کارڈ (۴۰ دن + مقدمہ/اختتام)`
           : state.selectedBook === "BOOK_3"
             ? `${pageGroups.length} صفحات | ${totalCount} کارڈ (۶۸ اشعار، ہر کارڈ میں ۲ شعر)`
-            : `${pageGroups.length} صفحات | ${totalCount} الفاظ`;
+            : state.selectedBook === "BOOK_6"
+              ? `${pageGroups.length} صفحات | ${totalCount} کارڈ (احادیث + مقدمہ)`
+              : `${pageGroups.length} صفحات | ${totalCount} الفاظ`;
       document.getElementById("allTabLabel").textContent = state.selectedBook === "BOOK_4" ? "📖 تمام دن"
+        : state.selectedBook === "BOOK_6" ? "📖 تمام احادیث"
         : (state.selectedBook === "BOOK_5" || state.selectedBook === "BOOK_3") ? "📖 تمام کارڈ" : "📖 تمام عبارات";
       document.getElementById("modalSelectedBookLabel").innerHTML = `<span lang="ur">منتخب کتاب:</span> <span lang="ar" class="chapter-badge">${escapeHtml(BOOKS_CATALOG[state.selectedBook])}</span>`;
 
@@ -1376,7 +1390,9 @@
           ? `کل کارڈ: ${filtered.length} (۴۰ دن + مقدمہ/اختتام) | نشان زدہ کارڈ: ${markedInFilter} | یاد شدہ کارڈ: ${masteredInFilter}`
           : state.selectedBook === "BOOK_3"
             ? `کل کارڈ: ${filtered.length} (۶۸ اشعار، ہر کارڈ میں ۲ شعر) | نشان زدہ کارڈ: ${markedInFilter} | یاد شدہ کارڈ: ${masteredInFilter}`
-            : `کل عبارات: ${filtered.length} | نشان زدہ: ${markedInFilter} | یاد شدہ: ${masteredInFilter}`;
+            : state.selectedBook === "BOOK_6"
+              ? `کل احادیث: ${filtered.filter((w) => /^b6_b\d+h\d+(_dup\d*)?$/.test(w.id)).length}${filtered.some((w) => !/^b6_b\d+h\d+(_dup\d*)?$/.test(w.id)) ? ` (+ مقدمہ ${filtered.filter((w) => !/^b6_b\d+h\d+(_dup\d*)?$/.test(w.id)).length} کارڈ)` : ""} | نشان زدہ: ${markedInFilter} | یاد شدہ: ${masteredInFilter}`
+              : `کل عبارات: ${filtered.length} | نشان زدہ: ${markedInFilter} | یاد شدہ: ${masteredInFilter}`;
     }
 
 
@@ -1384,7 +1400,7 @@
     // Display-only regrouping: entries, ids, order and marks are untouched.
     // One column in book order with a full-width day heading band; each
     // entry stays its own card so marking/search/quiz keep working.
-    const DAY_BOOKS = ["BOOK_3", "BOOK_4", "BOOK_5"]; // single-column grouped-card books
+    const DAY_BOOKS = ["BOOK_3", "BOOK_4", "BOOK_5", "BOOK_6"]; // single-column grouped-card books
     function isDayBook(book) { return DAY_BOOKS.includes(book || state.selectedBook); }
     function urduDigits(n) { return String(n).replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]); }
     function dayGroupKey(w) {
@@ -1500,6 +1516,57 @@
           `;
     }
 
+    // Kifayatut Talibin (BOOK_6): one hadith per card. The urdu field holds
+    // the book's labelled sections as 【label】 blocks (الترجمة in Urdu,
+    // شرح الغريب / شرح الحديث / الإعراب / التخريج / حاشیہ in Arabic), so each
+    // section renders in its own script: Urdu Nastaliq, Arabic Naskh.
+    function hadithSections(w) {
+      const parts = String(w.urdu || "").split(/【([^】]+)】/).slice(1);
+      const out = [];
+      for (let i = 0; i + 1 < parts.length; i += 2) out.push({ label: parts[i].trim(), text: parts[i + 1].trim() });
+      return out;
+    }
+    function hadithTranslation(w) {
+      if (w.book !== "BOOK_6") return w.urdu;
+      const sec = hadithSections(w).find((x) => x.label === "الترجمة");
+      return sec ? sec.text : w.urdu;
+    }
+    function hadithCardHtml(w, isMarked, isMastered, cardClasses) {
+      const m = String(w.id).match(/^b6_b(\d)h(\d+)(_dup\d*)?$/);
+      const isIntro = !m;
+      const babUr = { "1": "باب اول", "2": "باب دوم", "3": "باب المغيبات" }[m ? m[1] : ""] || "";
+      const num = m ? parseInt(m[2], 10) : 0;
+      const bandUr = isIntro ? w.urdu
+        : num === 0 ? `بغیر نمبر کی حدیث${babUr ? ` — ${babUr}` : ""}`
+        : `حدیث نمبر ${urduDigits(num)}${m[3] ? " (کتاب میں یہ نمبر دوسری بار چھپا ہے)" : ""}${babUr ? ` — ${babUr}` : ""}`;
+      const sectionsHtml = isIntro ? "" : hadithSections(w).map((sec) => {
+        const isUrdu = sec.label === "الترجمة";
+        const labelUr = isUrdu ? "ترجمہ" : sec.label === "حاشیہ" ? "حاشیہ" : "";
+        return `
+              <div class="hadith-section">
+                <div class="hadith-section-label font-bold text-emerald-800">${labelUr
+                  ? `<span lang="ur" dir="rtl" class="urdu-text">${escapeHtml(labelUr)}</span>`
+                  : `<span lang="ar" dir="rtl" class="chapter-badge text-lg">${escapeHtml(sec.label)}</span>`}</div>
+                <div lang="${isUrdu ? "ur" : "ar"}" dir="rtl" class="${isUrdu ? "urdu-text" : "arabic-text"} text-right break-words text-slate-900 ${state.blurUrdu ? "text-blurred" : ""}">${escapeHtml(sec.text)}</div>
+              </div>`;
+      }).join("");
+      return `
+            <div
+              data-id="${escapeHtml(w.id)}" data-marked="${isMarked ? 1 : 0}" data-mastered="${isMastered ? 1 : 0}"
+              class="word-card day-entry hadith-card group cursor-pointer select-none rounded-2xl border px-4 py-3 shadow-2xs transition-all active:scale-[0.99] ${cardClasses}"
+            >
+              <div class="day-band rounded-xl bg-emerald-700 text-white px-4 py-1 shadow-sm flex flex-wrap items-center justify-between gap-x-4 gap-y-0">
+                ${w.title ? `<span lang="ar" dir="rtl" class="day-band-ar chapter-badge text-lg font-bold">${escapeHtml(w.title)}</span>` : ""}
+                <span lang="ur" dir="rtl" class="urdu-text font-bold text-amber-100">${escapeHtml(bandUr)}</span>
+                <span lang="ur" dir="rtl" class="text-xs font-bold text-emerald-900 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">${escapeHtml(w.page)}</span>
+              </div>
+              <div lang="ar" dir="rtl" class="arabic-text font-bold text-emerald-950 text-right break-words pt-2 ${state.blurArabic ? "text-blurred" : ""}" style="white-space:pre-line">${escapeHtml(w.arabic)}</div>
+              ${sectionsHtml}
+              ${dayButtonsHtml(isMarked, isMastered)}
+            </div>
+          `;
+    }
+
     function cardHtml(w) {
       const isMarked = Boolean(state.revisionMap[w.id]);
       const isMastered = Boolean(state.masteredMap[w.id]);
@@ -1510,6 +1577,7 @@
           ? "bg-emerald-50/70 border-emerald-300"
           : "bg-white border-slate-200 hover:border-emerald-400";
 
+      if (w.book === "BOOK_6") return hadithCardHtml(w, isMarked, isMastered, cardClasses);
       if (w._dayEntries) return dayGroupCardHtml(w, isMarked, isMastered, cardClasses);
       if (isDayBook(w.book)) return dayCardHtml(w, isMarked, isMastered, cardClasses);
 
@@ -1611,7 +1679,7 @@
       if (state.visibleCount >= filtered.length) return;
       const grid = document.getElementById("cardsGrid");
       const from = state.visibleCount;
-      state.visibleCount = Math.min(from + CARD_BATCH, filtered.length);
+      state.visibleCount = Math.min(from + cardBatch(), filtered.length);
       const sentinel = document.getElementById("loadMoreSentinel");
       if (sentinel) sentinel.remove();
       grid.insertAdjacentHTML("beforeend",
@@ -1679,9 +1747,9 @@
         state.hideMastered ? 1 : 0, state.blurUrdu ? 1 : 0, state.blurArabic ? 1 : 0].join("~");
       if (filterKey !== state.lastFilterKey) {
         state.lastFilterKey = filterKey;
-        state.visibleCount = CARD_BATCH;
+        state.visibleCount = cardBatch();
       }
-      if (state.visibleCount < CARD_BATCH) state.visibleCount = CARD_BATCH;
+      if (state.visibleCount < cardBatch()) state.visibleCount = cardBatch();
 
       grid.className = isDayBook()
         ? "grid grid-cols-1 gap-2.5"
@@ -1846,7 +1914,7 @@
             if (!urdu || !arabic) return;
 
             const targetBook = raw.book ? resolveItemBook(raw) : state.selectedBook;
-            const prefix = { BOOK_2: "b2_", BOOK_3: "b3_", BOOK_4: "b4_", BOOK_5: "b5_" }[targetBook] || "";
+            const prefix = { BOOK_2: "b2_", BOOK_3: "b3_", BOOK_4: "b4_", BOOK_5: "b5_", BOOK_6: "b6_" }[targetBook] || "";
             const rawId = raw.id ? `${prefix}${raw.id}` : `${prefix}p${extractPageNum(page)}_${Date.now()}_${idx}`;
             const safeId = sanitizeFirebaseKey(rawId, `${prefix}w_${Date.now()}_${idx}`);
 
@@ -1978,7 +2046,7 @@
 
       const pageNum = extractPageNum(page);
       const countOnPage = state.wordsList.filter((w) => w.page === page).length + 1;
-      const prefix = { BOOK_2: "b2_", BOOK_3: "b3_", BOOK_4: "b4_", BOOK_5: "b5_" }[state.selectedBook] || "";
+      const prefix = { BOOK_2: "b2_", BOOK_3: "b3_", BOOK_4: "b4_", BOOK_5: "b5_", BOOK_6: "b6_" }[state.selectedBook] || "";
       const newId = sanitizeFirebaseKey(
         `${prefix}p${pageNum}_${countOnPage}_${Date.now().toString().slice(-4)}`,
         `${prefix}w_${Date.now()}`
@@ -2055,7 +2123,7 @@
 
       document.getElementById("quizIndexBadge").textContent = `کارڈ ${state.quizIndex + 1} / ${list.length}`;
       document.getElementById("quizMetaBadge").innerHTML = card.title ? `<span lang="ur">${escapeHtml(card.page)}</span> — <span lang="ar" dir="rtl" class="chapter-badge">${escapeHtml(card.title)}</span>` : `<span lang="ur">${escapeHtml(card.page)}</span>`;
-      document.getElementById("quizUrduText").textContent = card.urdu;
+      document.getElementById("quizUrduText").textContent = hadithTranslation(card);
 
       const arabicWrap = document.getElementById("quizArabicWrap");
       const revealBtn = document.getElementById("quizRevealBtn");
@@ -2166,7 +2234,7 @@
             data-opt-idx="${idx}"
             lang="ur" dir="rtl" class="mcq-opt-btn text-right p-3.5 rounded-2xl border border-slate-300 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-400 urdu-text font-bold text-slate-900 transition"
           >
-            ${escapeHtml(opt.urdu)}
+            ${escapeHtml(hadithTranslation(opt))}
           </button>
         `
         )
