@@ -179,6 +179,7 @@
     .mcq-setup-select { line-height: 2; min-height: 48px; padding-top: 0.35rem; padding-bottom: 0.35rem; }
     .mcq-setup-btn { line-height: 2; min-height: 48px; }
     #mcqRangeStatus { line-height: 2.15; }
+    .whatsapp-menu-btn { line-height: 2.2; padding-top: .65rem; padding-bottom: .65rem; }
     .day-entry button { line-height: 2; min-height: 44px; }
 
     /* Kifayatut Talibin (BOOK_6): long hadith cards, labelled sections */
@@ -469,6 +470,20 @@
             >
               📋 واٹس ایپ کاپی
             </button>
+          </div>
+
+          <div id="whatsappCopyMenu" class="hidden fixed inset-0 z-50 bg-black/50 items-center justify-center p-4" onclick="if(event.target===this) closeWhatsAppCopyMenu()">
+            <div lang="ur" dir="rtl" class="urdu-text bg-white rounded-3xl shadow-xl w-full max-w-md p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+              <div class="flex items-center justify-between gap-3">
+                <h3 class="text-lg font-bold text-emerald-950" style="line-height:2.2">واٹس ایپ کے لیے کون سی فہرست کاپی کریں؟</h3>
+                <button type="button" onclick="closeWhatsAppCopyMenu()" aria-label="بند کریں" class="shrink-0 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">✕</button>
+              </div>
+              <p class="text-sm text-slate-600" style="line-height:2.1">تعداد موجودہ کتاب اور موجودہ فلٹر کے مطابق ہے۔ ایم سی کیو والی فہرست آخری ٹیسٹ کی ہے۔</p>
+              <button type="button" id="waCopyMarkedBtn" onclick="copyWhatsAppSelection('marked')" class="whatsapp-menu-btn w-full text-right px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 font-bold text-emerald-950"></button>
+              <button type="button" id="waCopyNotMasteredBtn" onclick="copyWhatsAppSelection('notMastered')" class="whatsapp-menu-btn w-full text-right px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-300 font-bold text-amber-950"></button>
+              <button type="button" id="waCopyMcqWrongBtn" onclick="copyWhatsAppSelection('mcqWrong')" class="whatsapp-menu-btn w-full text-right px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-300 font-bold text-rose-950"></button>
+              <button type="button" id="waCopyAllBtn" onclick="copyWhatsAppSelection('all')" class="whatsapp-menu-btn w-full text-right px-4 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-300 font-bold text-slate-900"></button>
+            </div>
           </div>
 
           <div class="flex items-center gap-1.5">
@@ -2471,6 +2486,7 @@
       state.mcqIndex = 0;
       state.mcqScore = 0;
       state.mcqAnswered = false;
+      saveMcqLastWrong([]);
 
       document.getElementById("mcqSetupArea").classList.add("hidden");
       document.getElementById("mcqQuestionArea").classList.remove("hidden");
@@ -2547,6 +2563,10 @@
       const chosen = q.options[selectedIdx];
       const isCorrect = chosen.id === q.target.id;
       if (isCorrect) state.mcqScore += 1;
+      else {
+        const wrong = loadMcqLastWrong();
+        if (!wrong.includes(q.target.id)) { wrong.push(q.target.id); saveMcqLastWrong(wrong); }
+      }
 
       document.getElementById("mcqScoreBadge").textContent = `اسکور: ${state.mcqScore}`;
 
@@ -2673,29 +2693,89 @@
       document.documentElement.style.setProperty("--urdu-scale", `${urduRem}rem`);
     };
 
+    const MCQ_LAST_WRONG_KEY = "arabic_tracker_mcq_last_wrong";
+    function loadMcqLastWrong() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(MCQ_LAST_WRONG_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed.filter((id) => typeof id === "string") : [];
+      } catch (e) { return []; }
+    }
+    function saveMcqLastWrong(ids) {
+      try { localStorage.setItem(MCQ_LAST_WRONG_KEY, JSON.stringify(ids)); } catch (e) {}
+    }
+    function whatsappSelectionLists() {
+      const current = getFilteredWords();
+      const wrongIds = loadMcqLastWrong();
+      const byId = new Map(Object.entries(state.wordsMap || {}).map(([key, item]) => {
+        const id = item.id || key;
+        return [id, { id, book: resolveItemBook(item), page: item.page || "دیگر", title: item.title || "", urdu: item.urdu || "", arabic: item.arabic || "" }];
+      }));
+      return {
+        marked: current.filter((w) => Boolean(state.revisionMap[w.id])),
+        notMastered: current.filter((w) => !state.masteredMap[w.id]),
+        mcqWrong: wrongIds.map((id) => byId.get(id)).filter(Boolean),
+        all: current,
+      };
+    }
     window.copyCurrentListForWhatsApp = function () {
-      const list = getFilteredWords();
+      const lists = whatsappSelectionLists();
+      document.getElementById("waCopyMarkedBtn").textContent = `⭐ صرف نشان زدہ (${lists.marked.length})`;
+      document.getElementById("waCopyNotMasteredBtn").textContent = `📚 جو یاد نہیں ہوئے (${lists.notMastered.length})`;
+      document.getElementById("waCopyMcqWrongBtn").textContent = `❌ ایم سی کیو میں غلط ہوئے (${lists.mcqWrong.length})`;
+      document.getElementById("waCopyAllBtn").textContent = `📋 ساری موجودہ فہرست (${lists.all.length})`;
+      const menu = document.getElementById("whatsappCopyMenu");
+      menu.classList.remove("hidden");
+      menu.classList.add("flex");
+    };
+    window.closeWhatsAppCopyMenu = function () {
+      const menu = document.getElementById("whatsappCopyMenu");
+      menu.classList.add("hidden");
+      menu.classList.remove("flex");
+    };
+    window.copyWhatsAppSelection = async function (kind) {
+      const lists = whatsappSelectionLists();
+      const list = lists[kind] || [];
+      const emptyMessages = {
+        marked: "موجودہ فہرست میں کوئی نشان زدہ عبارت نہیں ہے",
+        notMastered: "موجودہ فہرست میں سب یاد شدہ ہیں، کاپی کرنے کے لیے کچھ نہیں",
+        mcqWrong: "آخری ایم سی کیو ٹیسٹ میں کوئی غلط سوال یاد نہیں ہے",
+        all: "کاپی کرنے کے لیے کوئی عبارت موجود نہیں",
+      };
       if (list.length === 0) {
-        showToast("کاپی کرنے کے لیے کوئی عبارت موجود نہیں", "ℹ️");
+        showToast(emptyMessages[kind] || emptyMessages.all, "ℹ️");
         return;
       }
-      const header =
-        state.activeTab === "revision"
-          ? `⭐ *مشترکہ دہرائی کے عربی جملے (${list.length}):*`
-          : `📖 *${BOOKS_CATALOG[state.selectedBook]} (${list.length}):*`;
-
-      let text = `${header}\n\n`;
+      const titles = {
+        marked: "⭐ *آج کے کمزور جملے — صرف نشان زدہ*",
+        notMastered: "📚 *جو جملے ابھی یاد نہیں ہوئے*",
+        mcqWrong: "❌ *ایم سی کیو میں غلط ہونے والے جملے*",
+        all: `📖 *${BOOKS_CATALOG[state.selectedBook]}*`,
+      };
+      const dateText = new Date().toLocaleDateString("ur-PK", { day: "numeric", month: "long", year: "numeric" });
+      let text = `${titles[kind]}\nتاریخ: ${dateText}\nکل: ${list.length} جملے\n\n`;
       list.forEach((w, i) => {
-        text += `${i + 1}. ${w.urdu} ⬅️ *${w.arabic}* (${w.page})\n`;
+        text += `${i + 1}. ${hadithTranslation(w)} ⬅️ *${w.arabic}* (${w.page})\n`;
       });
-
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      showToast("فہرست کاپی ہو گئی! اب واٹس ایپ پر پیسٹ کریں", "📋");
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      if (copied) {
+        closeWhatsAppCopyMenu();
+        showToast(`${list.length} جملے کاپی ہو گئے! اب واٹس ایپ پر پیسٹ کریں`, "📋");
+      } else {
+        showToast("کاپی نہیں ہو سکی، دوبارہ کوشش کریں", "ℹ️");
+      }
     };
 
     window.openManageModal = function () {
