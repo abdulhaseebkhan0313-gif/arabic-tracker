@@ -10,6 +10,7 @@
   <!-- tahawiyya-daycard 2026-12-21: BOOK_5 one card per day + intro/closing cards (display grouping, data untouched) -->
   <!-- badali-paircard 2026-12-21: BOOK_3 two verses per card, single column (display grouping, data untouched) -->
   <!-- kifayat 2026-12-21: BOOK_6 Kifayatut Talibin, one hadith per card, single column -->
+  <!-- font-fix 2026-12-22: Noto Naskh Arabic first so vocalization marks sit on letters on phones -->
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Crisp Vocalized Arabic (Amiri & Scheherazade New) & Nastaliq Urdu -->
@@ -32,10 +33,13 @@
     }
 
     .arabic-text {
-      font-family: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+      font-family: 'Noto Naskh Arabic', 'Scheherazade New', 'Amiri', 'Traditional Arabic', serif;
       font-size: var(--arabic-scale);
+      font-weight: 600 !important;
       line-height: 2.15;
       letter-spacing: 0;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
     }
 
     .urdu-text {
@@ -45,21 +49,24 @@
     }
 
     .chapter-badge {
-      font-family: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+      font-family: 'Noto Naskh Arabic', 'Scheherazade New', 'Amiri', 'Traditional Arabic', serif;
       line-height: 2.1;
       letter-spacing: 0;
     }
 
     /* Arabic is always in Arabic (Naskh) script, Urdu always in Nastaliq */
     [lang="ar"] {
-      font-family: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+      font-family: 'Noto Naskh Arabic', 'Scheherazade New', 'Amiri', 'Traditional Arabic', serif;
+      font-weight: 600;
       letter-spacing: 0;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
     }
     [lang="ur"] {
       font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, sans-serif;
     }
     .arabic-input {
-      font-family: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+      font-family: 'Noto Naskh Arabic', 'Scheherazade New', 'Amiri', 'Traditional Arabic', serif;
       font-size: 1.3rem;
       line-height: 2;
       letter-spacing: 0;
@@ -69,7 +76,7 @@
       line-height: 2.2;
     }
     select option[lang="ar"] {
-      font-family: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', serif;
+      font-family: 'Noto Naskh Arabic', 'Scheherazade New', 'Amiri', serif;
     }
     select option[lang="ur"] {
       font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', sans-serif;
