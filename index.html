@@ -11,6 +11,7 @@
   <!-- badali-paircard 2026-12-21: BOOK_3 two verses per card, single column (display grouping, data untouched) -->
   <!-- kifayat 2026-12-21: BOOK_6 Kifayatut Talibin, one hadith per card, single column -->
   <!-- font-fix 2026-12-22: Noto Naskh Arabic first so vocalization marks sit on letters on phones -->
+  <!-- mcq-range 2026-12-22: MCQ page range + 10/20/30 questions, no repeats until range exhausted -->
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Crisp Vocalized Arabic (Amiri & Scheherazade New) & Nastaliq Urdu -->
@@ -173,6 +174,11 @@
     .day-entry .arabic-text { line-height: 2.2; }
     .day-group-card .day-sub-entry + .day-sub-entry { border-top: 1px dashed #a7f3d0; }
     #quizArabicText, #mcqArabicPrompt { white-space: pre-line; }
+    /* MCQ page-range setup (2026-12-22): roomy Nastaliq controls, no clipping */
+    .mcq-setup-label { line-height: 2.1; }
+    .mcq-setup-select { line-height: 2; min-height: 48px; padding-top: 0.35rem; padding-bottom: 0.35rem; }
+    .mcq-setup-btn { line-height: 2; min-height: 48px; }
+    #mcqRangeStatus { line-height: 2.15; }
     .day-entry button { line-height: 2; min-height: 44px; }
 
     /* Kifayatut Talibin (BOOK_6): long hadith cards, labelled sections */
@@ -568,7 +574,37 @@
           >✕ ٹیسٹ بند کریں</button>
         </div>
 
-        <div id="mcqQuestionArea" class="space-y-4">
+        <!-- MCQ setup: page range + question count, no repeats until the range is exhausted -->
+        <div id="mcqSetupArea" class="space-y-4 bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4">
+          <h3 lang="ur" class="urdu-text text-base font-bold text-indigo-950">صفحات کا دائرہ اور سوالات منتخب کریں</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="mcqFromPage" lang="ur" class="mcq-setup-label block text-xs font-bold text-slate-700 mb-1">شروع کا صفحہ:</label>
+              <select id="mcqFromPage" onchange="updateMcqSetupStatus()" class="mcq-setup-select w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-600"></select>
+            </div>
+            <div>
+              <label for="mcqToPage" lang="ur" class="mcq-setup-label block text-xs font-bold text-slate-700 mb-1">آخر کا صفحہ:</label>
+              <select id="mcqToPage" onchange="updateMcqSetupStatus()" class="mcq-setup-select w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-600"></select>
+            </div>
+            <div>
+              <label for="mcqCount" lang="ur" class="mcq-setup-label block text-xs font-bold text-slate-700 mb-1">سوالات کی تعداد:</label>
+              <select id="mcqCount" onchange="updateMcqSetupStatus()" class="mcq-setup-select w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                <option value="10" selected>10 سوالات</option>
+                <option value="20">20 سوالات</option>
+                <option value="30">30 سوالات</option>
+              </select>
+            </div>
+          </div>
+          <p id="mcqRangeStatus" lang="ur" class="text-sm font-bold text-indigo-900"></p>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="startMcqSession()" class="mcq-setup-btn px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm">▶️ ٹیسٹ شروع کریں</button>
+            <button type="button" onclick="startMcqFilteredSession()" class="mcq-setup-btn px-5 py-2 rounded-xl bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-300 text-sm font-bold">موجودہ فلٹر سے ٹیسٹ (پرانا طریقہ)</button>
+            <button type="button" onclick="resetMcqRangeUsed()" class="mcq-setup-btn px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-sm font-bold">🔄 اس دائرے کے سوالات نئے سرے سے</button>
+          </div>
+          <p lang="ur" class="text-xs text-slate-600" style="line-height:2.1">ہر راؤنڈ میں نئے سوالات آئیں گے۔ جب تک اس دائرے کے سارے کلمات سوال بن کر نہ آ جائیں، کوئی سوال دوبارہ نہیں آئے گا۔</p>
+        </div>
+
+        <div id="mcqQuestionArea" class="hidden space-y-4">
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center space-y-2">
             <p class="text-xs font-bold text-slate-500">اس عربی عبارت کا درست اردو ترجمہ منتخب کریں:</p>
             <div id="mcqArabicPrompt" lang="ar" dir="rtl" class="arabic-text text-2xl sm:text-3xl font-bold text-emerald-950"></div>
@@ -593,18 +629,30 @@
 
         <div id="mcqResultArea" class="hidden text-center py-6 space-y-4">
           <div class="text-4xl">🏆</div>
-          <h3 class="text-xl font-bold text-emerald-950">ٹیسٹ مکمل ہو گیا!</h3>
-          <p id="mcqFinalScoreText" class="text-base font-bold text-indigo-700"></p>
-          <div class="flex justify-center gap-3">
+          <h3 id="mcqResultHeading" class="text-xl font-bold text-emerald-950">ٹیسٹ مکمل ہو گیا!</h3>
+          <p id="mcqFinalScoreText" class="text-base font-bold text-indigo-700" style="line-height:2.15"></p>
+          <div class="flex flex-wrap justify-center gap-3">
             <button
               type="button"
-              onclick="startMcqSession()"
-              class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold"
-            >🔄 دوبارہ ٹیسٹ دیں</button>
+              id="mcqAgainBtn"
+              onclick="startMcqAgain()"
+              class="mcq-setup-btn px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold"
+            >🔄 اگلا راؤنڈ (نئے سوالات)</button>
+            <button
+              type="button"
+              id="mcqRestartBtn"
+              onclick="restartMcqFromScratch()"
+              class="mcq-setup-btn hidden px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold"
+            >🔄 نئے سرے سے شروع کریں</button>
+            <button
+              type="button"
+              onclick="showMcqSetup()"
+              class="mcq-setup-btn px-5 py-2 rounded-xl bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-300 text-xs sm:text-sm font-bold"
+            >دائرہ بدل کر ٹیسٹ</button>
             <button
               type="button"
               onclick="toggleMcqMode(false)"
-              class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold"
+              class="mcq-setup-btn px-5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold"
             >فہرست پر واپس جائیں</button>
           </div>
         </div>
@@ -800,6 +848,11 @@
       mcqIndex: 0,
       mcqScore: 0,
       mcqAnswered: false,
+      mcqMode: "range",        // "range" (page range) | "filtered" (old way)
+      mcqScopeKey: "",
+      mcqPoolSize: 0,
+      mcqRemainingAfter: 0,
+      mcqSetupBook: "",
       visibleCount: 120,
       lastFilterKey: "",
       lastFiltered: [],
@@ -1261,6 +1314,10 @@
 
       if (state.quizActive) {
         renderQuizCard();
+      }
+      if (state.mcqActive && !document.getElementById("mcqSetupArea").classList.contains("hidden")) {
+        populateMcqPageSelects();
+        updateMcqSetupStatus();
       }
     }
 
@@ -2182,10 +2239,148 @@
 
     // =========================================================================
     // MULTIPLE-CHOICE QUIZ MODE (MCQs WITH SCORE)
+    // Page-range rounds (2026-12-22): the user picks a page range inside the
+    // selected book and 10/20/30 questions. Questions are random and never
+    // repeat until every entry in that range has been asked; used question
+    // ids are kept per book+range in localStorage, so they survive a reload.
+    // The old filtered-list way is kept as its own button, with the same
+    // no-repeat rule for that exact filter.
     // =========================================================================
+    const MCQ_USED_KEY = "arabic_tracker_mcq_used_v1";
+
+    function shuffleArr(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function loadMcqUsedStore() {
+      try {
+        const raw = localStorage.getItem(MCQ_USED_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveMcqUsedStore(store) {
+      try {
+        localStorage.setItem(MCQ_USED_KEY, JSON.stringify(store));
+      } catch (e) { /* storage full/blocked: no-repeat still holds for this session via state */ }
+    }
+
+    function mcqPageNumbers() {
+      const nums = new Set();
+      state.wordsList.forEach((w) => {
+        (w._pages || [w.page]).forEach((p) => {
+          const n = extractPageNum(p);
+          if (n !== 999999) nums.add(n);
+        });
+      });
+      return Array.from(nums).sort((a, b) => a - b);
+    }
+
+    function mcqRangeValues() {
+      const fromEl = document.getElementById("mcqFromPage");
+      const toEl = document.getElementById("mcqToPage");
+      let from = parseInt(fromEl?.value, 10);
+      let to = parseInt(toEl?.value, 10);
+      if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
+      if (from > to) {
+        [from, to] = [to, from];
+        if (fromEl) fromEl.value = String(from);
+        if (toEl) toEl.value = String(to);
+      }
+      return { from, to };
+    }
+
+    function getMcqRangePool() {
+      const range = mcqRangeValues();
+      if (!range) return [];
+      return state.wordsList.filter((w) =>
+        (w._pages || [w.page]).some((p) => {
+          const n = extractPageNum(p);
+          return n >= range.from && n <= range.to;
+        })
+      );
+    }
+
+    function mcqRangeScopeKey() {
+      const range = mcqRangeValues();
+      return range ? `${state.selectedBook}|range|${range.from}-${range.to}` : "";
+    }
+
+    function mcqFilteredScopeKey() {
+      const page = document.getElementById("pageSelect")?.value || "ALL";
+      const topic = document.getElementById("topicSelect")?.value || "ALL";
+      const query = (document.getElementById("searchInput")?.value || "").trim();
+      return `${state.selectedBook}|filtered|${state.activeTab}|${page}|${topic}|${query}|${state.hideMastered ? 1 : 0}`;
+    }
+
+    function populateMcqPageSelects() {
+      const fromEl = document.getElementById("mcqFromPage");
+      const toEl = document.getElementById("mcqToPage");
+      if (!fromEl || !toEl) return;
+      const nums = mcqPageNumbers();
+      if (nums.length === 0) return;
+      const bookChanged = state.mcqSetupBook !== state.selectedBook;
+      const prevFrom = bookChanged ? "" : fromEl.value;
+      const prevTo = bookChanged ? "" : toEl.value;
+      const options = nums.map((n) => `<option value="${n}">صفحہ ${n}</option>`).join("");
+      fromEl.innerHTML = options;
+      toEl.innerHTML = options;
+      if (nums.map(String).includes(prevFrom) && nums.map(String).includes(prevTo)) {
+        fromEl.value = prevFrom;
+        toEl.value = prevTo;
+      } else {
+        // Default: the page already being viewed, else the first ten pages
+        // (e.g. pages 10-19), so a first test matches the learned pages.
+        const viewed = extractPageNum(state.selectedPage);
+        if (state.selectedPage !== "ALL" && nums.includes(viewed)) {
+          fromEl.value = String(viewed);
+          toEl.value = String(viewed);
+        } else {
+          fromEl.value = String(nums[0]);
+          toEl.value = String(nums[Math.min(9, nums.length - 1)]);
+        }
+      }
+      state.mcqSetupBook = state.selectedBook;
+    }
+
+    function updateMcqSetupStatus() {
+      const statusEl = document.getElementById("mcqRangeStatus");
+      if (!statusEl) return;
+      const range = mcqRangeValues();
+      if (!range) {
+        statusEl.textContent = "";
+        return;
+      }
+      const pool = getMcqRangePool();
+      const used = new Set(loadMcqUsedStore()[mcqRangeScopeKey()] || []);
+      const doneCount = pool.filter((w) => used.has(w.id)).length;
+      const remaining = pool.length - doneCount;
+      statusEl.textContent = remaining === 0 && pool.length > 0
+        ? `صفحہ ${range.from} سے ${range.to} تک کے سب ${pool.length} سوالات ہو چکے ہیں۔ نئے سرے سے شروع کرنے کے لیے نیچے والا بٹن دبائیں۔`
+        : `صفحہ ${range.from} سے ${range.to} تک کل ${pool.length} کلمات ہیں، ${doneCount} سوال بن چکے ہیں، ${remaining} باقی ہیں۔`;
+    }
+    window.updateMcqSetupStatus = updateMcqSetupStatus;
+
+    window.showMcqSetup = function () {
+      populateMcqPageSelects();
+      document.getElementById("mcqSetupArea").classList.remove("hidden");
+      document.getElementById("mcqQuestionArea").classList.add("hidden");
+      document.getElementById("mcqResultArea").classList.add("hidden");
+      document.getElementById("mcqProgressBadge").textContent = "ٹیسٹ منتخب کریں";
+      document.getElementById("mcqScoreBadge").textContent = "اسکور: 0";
+      updateMcqSetupStatus();
+    };
+
     window.toggleMcqMode = function (forceState) {
-      const filtered = getFilteredWords();
-      if (filtered.length < 4 && forceState !== false) {
+      if (state.wordsList.length < 4 && forceState !== false) {
         showToast("MCQ ٹیسٹ کے لیے کم از کم 4 عبارات درکار ہیں", "ℹ️");
         return;
       }
@@ -2196,36 +2391,125 @@
       if (state.mcqActive) {
         toggleQuizMode(false);
         mcqBox.classList.remove("hidden");
-        startMcqSession();
+        showMcqSetup();
       } else {
         mcqBox.classList.add("hidden");
       }
     };
 
-    window.startMcqSession = function () {
-      const pool = getFilteredWords();
-      if (pool.length < 4) {
-        toggleMcqMode(false);
+    function showMcqExhausted(poolSize) {
+      document.getElementById("mcqSetupArea").classList.add("hidden");
+      document.getElementById("mcqQuestionArea").classList.add("hidden");
+      document.getElementById("mcqResultArea").classList.remove("hidden");
+      document.getElementById("mcqResultHeading").textContent = "اس دائرے کے سب سوالات ہو گئے ہیں!";
+      document.getElementById("mcqFinalScoreText").textContent =
+        `اس دائرے کے تمام ${poolSize} کلمات سوال بن چکے ہیں۔ چاہیں تو نئے سرے سے شروع کریں، یا دائرہ بدل کر ٹیسٹ دیں۔`;
+      document.getElementById("mcqProgressBadge").textContent = "سب سوالات ہو گئے";
+      document.getElementById("mcqAgainBtn").classList.add("hidden");
+      document.getElementById("mcqRestartBtn").classList.remove("hidden");
+    }
+
+    function startMcqWithPool(pool, scopeKey, mode) {
+      if (pool.length === 0) {
+        showToast("اس دائرے میں کوئی عبارت موجود نہیں، صفحات بدل کر دیکھیں", "ℹ️");
+        showMcqSetup();
+        return;
+      }
+      const countEl = document.getElementById("mcqCount");
+      const wanted = [10, 20, 30].includes(parseInt(countEl?.value, 10))
+        ? parseInt(countEl.value, 10) : 10;
+
+      const store = loadMcqUsedStore();
+      const used = new Set(store[scopeKey] || []);
+      const remaining = pool.filter((w) => !used.has(w.id));
+      if (remaining.length === 0) {
+        state.mcqMode = mode;
+        state.mcqScopeKey = scopeKey;
+        state.mcqPoolSize = pool.length;
+        state.mcqRemainingAfter = 0;
+        showMcqExhausted(pool.length);
         return;
       }
 
-      const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(10, pool.length));
-      state.mcqQuestions = shuffled.map((target) => {
-        const distractors = pool
-          .filter((item) => item.id !== target.id)
-          .sort(() => Math.random() - 0.5)
-          .slice(0, 3);
-        const options = [target, ...distractors].sort(() => Math.random() - 0.5);
-        return { target, options };
+      const targets = shuffleArr(remaining).slice(0, Math.min(wanted, remaining.length));
+      // Mark this round's questions as used at once, so closing the test
+      // midway still never repeats them in the next round.
+      targets.forEach((t) => used.add(t.id));
+      store[scopeKey] = Array.from(used);
+      saveMcqUsedStore(store);
+
+      state.mcqMode = mode;
+      state.mcqScopeKey = scopeKey;
+      state.mcqPoolSize = pool.length;
+      state.mcqRemainingAfter = remaining.length - targets.length;
+
+      state.mcqQuestions = targets.map((target) => {
+        const targetText = hadithTranslation(target);
+        const seenTexts = new Set([targetText]);
+        const pickFrom = (source) => shuffleArr(source.filter((item) => item.id !== target.id))
+          .filter((item) => {
+            const text = hadithTranslation(item);
+            if (seenTexts.has(text)) return false;
+            seenTexts.add(text);
+            return true;
+          });
+        // Wrong options come from the same range/filter first; only a very
+        // small range is topped up from the rest of the selected book.
+        let distractors = pickFrom(pool).slice(0, 3);
+        if (distractors.length < 3) {
+          distractors = distractors.concat(pickFrom(state.wordsList).slice(0, 3 - distractors.length));
+        }
+        if (distractors.length < 3) {
+          distractors = distractors.concat(
+            shuffleArr(state.wordsList.filter((item) => item.id !== target.id && !distractors.includes(item)))
+              .slice(0, 3 - distractors.length)
+          );
+        }
+        return { target, options: shuffleArr([target, ...distractors]) };
       });
 
       state.mcqIndex = 0;
       state.mcqScore = 0;
       state.mcqAnswered = false;
 
+      document.getElementById("mcqSetupArea").classList.add("hidden");
       document.getElementById("mcqQuestionArea").classList.remove("hidden");
       document.getElementById("mcqResultArea").classList.add("hidden");
       renderMcqQuestion();
+    }
+
+    window.startMcqSession = function () {
+      populateMcqPageSelects();
+      startMcqWithPool(getMcqRangePool(), mcqRangeScopeKey(), "range");
+    };
+
+    window.startMcqFilteredSession = function () {
+      const pool = getFilteredWords();
+      if (pool.length === 0) {
+        showToast("موجودہ فلٹر میں کوئی عبارت موجود نہیں", "ℹ️");
+        return;
+      }
+      startMcqWithPool(pool, mcqFilteredScopeKey(), "filtered");
+    };
+
+    window.startMcqAgain = function () {
+      if (state.mcqMode === "filtered") startMcqFilteredSession();
+      else startMcqSession();
+    };
+
+    window.resetMcqRangeUsed = function () {
+      const store = loadMcqUsedStore();
+      delete store[mcqRangeScopeKey()];
+      saveMcqUsedStore(store);
+      updateMcqSetupStatus();
+      showToast("اس دائرے کے سوالات نئے سرے سے شروع ہوں گے", "🔄");
+    };
+
+    window.restartMcqFromScratch = function () {
+      const store = loadMcqUsedStore();
+      if (state.mcqScopeKey) delete store[state.mcqScopeKey];
+      saveMcqUsedStore(store);
+      startMcqAgain();
     };
 
     function renderMcqQuestion() {
@@ -2287,7 +2571,17 @@
       if (state.mcqIndex >= state.mcqQuestions.length) {
         document.getElementById("mcqQuestionArea").classList.add("hidden");
         document.getElementById("mcqResultArea").classList.remove("hidden");
-        document.getElementById("mcqFinalScoreText").textContent = `آپ نے ${state.mcqQuestions.length} میں سے ${state.mcqScore} درست جوابات دیے!`;
+        const exhausted = state.mcqRemainingAfter === 0;
+        document.getElementById("mcqResultHeading").textContent = exhausted
+          ? "اس دائرے کے سب سوالات ہو گئے ہیں!"
+          : "ٹیسٹ مکمل ہو گیا!";
+        document.getElementById("mcqFinalScoreText").textContent =
+          `آپ نے ${state.mcqQuestions.length} میں سے ${state.mcqScore} درست جوابات دیے!` +
+          (exhausted
+            ? ` اس دائرے کے تمام ${state.mcqPoolSize} کلمات سوال بن چکے ہیں۔`
+            : ` اس دائرے میں ابھی ${state.mcqRemainingAfter} کلمات باقی ہیں، اگلے راؤنڈ میں نئے سوالات آئیں گے۔`);
+        document.getElementById("mcqAgainBtn").classList.toggle("hidden", exhausted);
+        document.getElementById("mcqRestartBtn").classList.toggle("hidden", !exhausted);
       } else {
         renderMcqQuestion();
       }
