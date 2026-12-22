@@ -842,8 +842,14 @@
       return String(text)
         .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
         .replace(/[أإآٱ]/g, "ا")
-        .replace(/[ى]/g, "ي")
-        .replace(/[ة]/g, "ه")
+        .replace(/[ىیےئ]/g, "ي")
+        .replace(/[ک]/g, "ك")
+        .replace(/[ؤ]/g, "و")
+        .replace(/[ةہھ]/g, "ه")
+        .replace(/[ٹ]/g, "ت")
+        .replace(/[ڈ]/g, "د")
+        .replace(/[ڑ]/g, "ر")
+        .replace(/[ں]/g, "ن")
         .toLowerCase();
     }
 
@@ -1042,7 +1048,7 @@
           order: typeof item.order === "number" ? item.order : extractItemSeq({ id: item.id || key }),
           _normArabic: normalizeArabic((item.arabic || "") + (resolveItemBook(item) === "BOOK_6" ? " " + (item.urdu || "") : "")),
           _normTitle: normalizeArabic(item.title || ""),
-          _urduLower: (item.urdu || "").toLowerCase(),
+          _urduLower: (item.urdu || "").toLowerCase(), _normUrdu: normalizeArabic(item.urdu || ""),
           _pageLower: (item.page || "دیگر").toLowerCase()
         }))
         .filter((w) => w.urdu && w.arabic && w.book === state.selectedBook);
@@ -1081,7 +1087,7 @@
             _dayEntries: entries.map((e) => ({ label: e.urdu || "", arabic: e.arabic, page: e.page })),
             _normArabic: normalizeArabic(arabic),
             _normTitle: normalizeArabic(entries[0].title),
-            _urduLower: (urdu + " " + entries.map((e) => e.urdu).join(" ")).toLowerCase(),
+            _urduLower: (urdu + " " + entries.map((e) => e.urdu).join(" ")).toLowerCase(), _normUrdu: normalizeArabic(urdu + " " + entries.map((e) => e.urdu).join(" ")),
             _pageLower: pages.join(" ").toLowerCase()
           };
         });
@@ -1149,7 +1155,7 @@
             })),
             _normArabic: normalizeArabic(arabic),
             _normTitle: normalizeArabic(g.title),
-            _urduLower: (urdu + " " + entries.map((e) => e.urdu).join(" ")).toLowerCase(),
+            _urduLower: (urdu + " " + entries.map((e) => e.urdu).join(" ")).toLowerCase(), _normUrdu: normalizeArabic(urdu + " " + entries.map((e) => e.urdu).join(" ")),
             _pageLower: pages.join(" ").toLowerCase()
           };
         });
@@ -1351,6 +1357,7 @@
         if (normQuery) {
           const q = rawQuery.toLowerCase();
           return (w._urduLower || w.urdu.toLowerCase()).includes(q)
+            || (w._normUrdu || normalizeArabic(w.urdu)).includes(normQuery)
             || (w._normArabic || normalizeArabic(w.arabic)).includes(normQuery)
             || (w._pageLower || w.page.toLowerCase()).includes(q)
             || (w._normTitle || normalizeArabic(w.title)).includes(normQuery);
