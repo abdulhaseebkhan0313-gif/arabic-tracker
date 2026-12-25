@@ -474,8 +474,9 @@
                 <h3 class="text-lg font-bold text-emerald-950" style="line-height:2.2">واٹس ایپ کے لیے کون سی فہرست کاپی کریں؟</h3>
                 <button type="button" onclick="closeWhatsAppCopyMenu()" aria-label="بند کریں" class="shrink-0 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">بند کریں</button>
               </div>
-              <p class="text-sm text-slate-600" style="line-height:2.1">تعداد موجودہ کتاب اور موجودہ فلٹر کے مطابق ہے۔ ایم سی کیو والی فہرست آخری ٹیسٹ کی ہے۔</p>
+              <p class="text-sm text-slate-600" style="line-height:2.1">صرف نشان زدہ موجودہ فلٹر کے مطابق ہے۔ اس کتاب کے تمام نشان زدہ پوری منتخب کتاب سے ہیں۔ ایم سی کیو والی فہرست آخری ٹیسٹ کی ہے۔</p>
               <button type="button" id="waCopyMarkedBtn" onclick="copyWhatsAppSelection('marked')" class="whatsapp-menu-btn w-full text-right px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 font-bold text-emerald-950"></button>
+              <button type="button" id="waCopyBookMarkedBtn" onclick="copyWhatsAppSelection('bookMarked')" class="whatsapp-menu-btn w-full text-right px-4 rounded-2xl bg-teal-50 hover:bg-teal-100 border border-teal-300 font-bold text-teal-950"></button>
               <button type="button" id="waCopyNotMasteredBtn" onclick="copyWhatsAppSelection('notMastered')" class="whatsapp-menu-btn w-full text-right px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-300 font-bold text-amber-950"></button>
               <button type="button" id="waCopyMcqWrongBtn" onclick="copyWhatsAppSelection('mcqWrong')" class="whatsapp-menu-btn w-full text-right px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-300 font-bold text-rose-950"></button>
               <button type="button" id="waCopyAllBtn" onclick="copyWhatsAppSelection('all')" class="whatsapp-menu-btn w-full text-right px-4 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-300 font-bold text-slate-900"></button>
@@ -2703,8 +2704,17 @@
         const id = item.id || key;
         return [id, { id, book: resolveItemBook(item), page: item.page || "دیگر", title: item.title || "", urdu: item.urdu || "", arabic: item.arabic || "" }];
       }));
+      const pagePositionCounts = {};
+      const bookMarked = [];
+      state.wordsList.forEach((w) => {
+        pagePositionCounts[w.page] = (pagePositionCounts[w.page] || 0) + 1;
+        if (state.revisionMap[w.id]) {
+          bookMarked.push({ ...w, _pagePosition: pagePositionCounts[w.page] });
+        }
+      });
       return {
         marked: current.filter((w) => Boolean(state.revisionMap[w.id])),
+        bookMarked,
         notMastered: current.filter((w) => !state.masteredMap[w.id]),
         mcqWrong: wrongIds.map((id) => byId.get(id)).filter(Boolean),
         all: current,
@@ -2713,6 +2723,7 @@
     window.copyCurrentListForWhatsApp = function () {
       const lists = whatsappSelectionLists();
       document.getElementById("waCopyMarkedBtn").textContent = ` صرف نشان زدہ (${lists.marked.length})`;
+      document.getElementById("waCopyBookMarkedBtn").textContent = ` اس کتاب کے تمام نشان زدہ (${lists.bookMarked.length})`;
       document.getElementById("waCopyNotMasteredBtn").textContent = ` جو یاد نہیں ہوئے (${lists.notMastered.length})`;
       document.getElementById("waCopyMcqWrongBtn").textContent = ` ایم سی کیو میں غلط ہوئے (${lists.mcqWrong.length})`;
       document.getElementById("waCopyAllBtn").textContent = ` ساری موجودہ فہرست (${lists.all.length})`;
@@ -2730,6 +2741,7 @@
       const list = lists[kind] || [];
       const emptyMessages = {
         marked: "موجودہ فہرست میں کوئی نشان زدہ عبارت نہیں ہے",
+        bookMarked: "اس کتاب میں کوئی نشان زدہ عبارت نہیں ہے",
         notMastered: "موجودہ فہرست میں سب یاد شدہ ہیں، کاپی کرنے کے لیے کچھ نہیں",
         mcqWrong: "آخری ایم سی کیو ٹیسٹ میں کوئی غلط سوال یاد نہیں ہے",
         all: "کاپی کرنے کے لیے کوئی عبارت موجود نہیں",
@@ -2740,6 +2752,7 @@
       }
       const titles = {
         marked: " *آج کے کمزور جملے — صرف نشان زدہ*",
+        bookMarked: " *اس کتاب کے تمام نشان زدہ جملے*",
         notMastered: " *جو جملے ابھی یاد نہیں ہوئے*",
         mcqWrong: " *ایم سی کیو میں غلط ہونے والے جملے*",
         all: ` *${BOOKS_CATALOG[state.selectedBook]}*`,
@@ -2747,7 +2760,11 @@
       const dateText = new Date().toLocaleDateString("ur-PK", { day: "numeric", month: "long", year: "numeric" });
       let text = `${titles[kind]}\nتاریخ: ${dateText}\nکل: ${list.length} جملے\n\n`;
       list.forEach((w, i) => {
-        text += `${i + 1}. ${hadithTranslation(w)} *${w.arabic}* (${w.page})\n`;
+        if (kind === "bookMarked") {
+          text += `${i + 1}. ${hadithTranslation(w)} — *${w.arabic}*\n   ${w.page}، اس صفحے کا جملہ نمبر ${w._pagePosition}\n`;
+        } else {
+          text += `${i + 1}. ${hadithTranslation(w)} *${w.arabic}* (${w.page})\n`;
+        }
       });
       let copied = false;
       try {
